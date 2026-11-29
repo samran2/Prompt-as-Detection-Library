@@ -28,7 +28,6 @@ const TECHNIQUE_ID = /^T\d{4}(?:\.\d{3})?$/;
 const ATLAS_ID = /^AML\.T\d{4}(?:\.\d{3})?$/;
 const RESOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const BASE_HEADERS = Object.freeze({
-  'Cache-Control': 'public, max-age=0, must-revalidate',
   'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',
@@ -56,6 +55,7 @@ function sendJson(req, response, status, value, extraHeaders = {}) {
   const body = JSON.stringify(value);
   const {etag, contentDigest} = headerDigest(body);
   const headers = {...BASE_HEADERS, ...extraHeaders, ETag: etag, 'Content-Digest': contentDigest};
+  if (!response.hasHeader('Cache-Control')) headers['Cache-Control'] = 'public, max-age=0, must-revalidate';
   if (status === 200 && conditionalMatch(req.headers['if-none-match'], etag)) {
     response.writeHead(304, headers);
     response.end();

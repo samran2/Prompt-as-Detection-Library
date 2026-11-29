@@ -5,6 +5,12 @@ This file records changes actually made. Planned work belongs in
 [verification](docs/verification.md). Dates and results from earlier
 conversations are not independent release evidence.
 
+## Unreleased
+
+- Added a self-hostable developer portal with GitHub sign-in, free API key
+  creation, rotation and revocation, and daily usage limits for catalog reads.
+  See the [developer API setup](apps/developer-api/README.md).
+
 ## [0.4.0.dev4] - Environment profiles and guided creation
 
 ### Added

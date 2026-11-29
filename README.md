@@ -202,6 +202,13 @@ techniques, prompts, versions, relationships and search. It is not the hosted
 GitHub Pages demo and must not be exposed directly to the internet. See the
 [API guide](docs/api.md) for current and future boundaries.
 
+### Developer API beta
+
+The [developer service](apps/developer-api/README.md) adds GitHub sign-in,
+self-service API keys and daily quotas for programmatic catalog access. It runs
+as a separate Node.js service. This repository includes setup instructions for
+operators and an example request for developers.
+
 ### Optional Rösti enrichment
 
 The local-only Rösti adapter can relate a report to this catalog when Rösti
