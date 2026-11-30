@@ -4,6 +4,7 @@
   const MAX_GOAL_LENGTH = 240;
   const TECHNIQUE_ID = /(?<![a-z0-9.])(?:aml\.)?t\d{4}(?:\.\d{3})?(?![a-z0-9]|\.\d)/g;
   const TARGETS = [
+    ['Platform-neutral', /\b(?:platform|vendor) neutral\b/g],
     ['Sentinel KQL', /\b(?:microsoft )?sentinel(?:issa|iin|in|ia)?(?: kql)?\b/g],
     ['Defender XDR', /\b(?:microsoft )?defender xdr\b/g],
     ['Splunk SPL', /\bsplunk(?:issa|iin|in|ia)?(?: spl)?\b/g],
@@ -17,7 +18,7 @@
   ];
   const STOP = new Set([
     'a', 'an', 'and', 'for', 'from', 'how', 'i', 'in', 'of', 'on', 'or', 'the', 'to', 'using', 'want', 'we', 'with',
-    'detect', 'detection', 'hunt', 'investigate', 'monitor', 'please', 'possible', 'suspicious', 'signs', 'test', 'triage', 'validate', 'verify',
+    'detect', 'detection', 'hunt', 'investigate', 'kql', 'monitor', 'please', 'possible', 'suspicious', 'signs', 'test', 'triage', 'validate', 'verify',
     'haluan', 'havaitse', 'havaita', 'etsi', 'uhkahaku', 'arvioi', 'triagoi', 'testaa', 'validoi', 'tai', 'ja', 'ssa',
   ]);
   const ALIASES = {
@@ -62,7 +63,10 @@
       if (remainder !== keywords) matchedTargets.push(target);
       keywords = remainder;
     }
-    const target = matchedTargets.length === 1 ? matchedTargets[0] : 'Platform-neutral';
+    const recognizedTarget = matchedTargets[0];
+    const ambiguousTarget = matchedTargets.length > 1 ||
+      (/\bkql\b/.test(keywords) && !['Sentinel KQL', 'Defender XDR'].includes(recognizedTarget));
+    const target = recognizedTarget && !ambiguousTarget ? recognizedTarget : 'Platform-neutral';
     const ids = [...new Set(input.match(TECHNIQUE_ID) || [])].map(id => id.toUpperCase());
     const query = new Set(terms(keywords));
     let matches = [];
@@ -74,7 +78,7 @@
       })).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id, 'en'))
         .slice(0, 3).map(item => item.id);
     }
-    return { mode, target, matches, ambiguousTarget: matchedTargets.length > 1 };
+    return { mode, target, matches, ambiguousTarget, allowProfileTarget: !recognizedTarget && !ambiguousTarget };
   }
 
   const api = Object.freeze({ MAX_GOAL_LENGTH, suggest });

@@ -21,7 +21,7 @@
     } finally { reader.releaseLock(); }
   }
 
-  function create({ document, catalog, getRecord, compose, modes, targets, openTechnique }) {
+  function create({ document, catalog, getRecord, compose, modes, targets, getAppliedProfile, openTechnique }) {
     const $ = id => document.getElementById(id);
     const pilot = globalThis.PAD_AI_PILOT_CASES;
     const local = globalThis.PAD_DETECTION_GOAL;
@@ -40,7 +40,13 @@
     const mode = $('ai-pilot-mode');
     const target = $('ai-pilot-target');
     const choices = $('ai-pilot-technique');
+    const useProfile = $('ai-pilot-use-profile');
+    const profilePanel = $('ai-pilot-profile');
+    const profileChoice = $('ai-pilot-profile-choice');
+    const profileNote = $('ai-pilot-profile-note');
+    const copyButton = $('ai-pilot-copy');
     const missingTelemetry = 'Confirm the event source, schema and required fields before drafting detection logic.';
+    const profileFields = { system: 'deployment context', dataSources: 'data sources', tables: 'tables or log types', fieldMappings: 'field mappings', limitations: 'known limitations' };
     let active;
     let selected;
 
@@ -75,16 +81,36 @@
     function render(ids, result, message) {
       setOptions(choices, ids.map(id => [id, `${id} · ${getRecord(id).name}`]));
       mode.value = result.mode;
-      target.value = result.target;
+      const { profile, profileSummary } = result;
+      target.value = result.allowProfileTarget && profile ? profile.target : result.target;
+      profilePanel.hidden = !profile;
+      useProfile.checked = Boolean(profile && !result.ambiguousTarget);
       function updateDraft() {
         selected = getRecord(choices.value);
-        const telemetry = target.value === result.target ? result.telemetry : missingTelemetry;
+        const compatible = profile && target.value === profile.target;
+        const environment = compatible && useProfile.checked ? profile : null;
+        profileChoice.hidden = !compatible;
+        let telemetry = target.value === result.target ? result.telemetry : missingTelemetry;
+        if (profile) {
+          profileNote.textContent = compatible
+            ? `${profile.name} · revision ${profile.revision}. ${environment ? 'Included in this draft.' : 'Excluded from this draft.'}`
+            : `${profile.name} is configured for ${profile.target}. This draft uses ${target.value} without a profile.`;
+        }
+        if (environment) {
+          if (profileSummary.status === 'example') telemetry = 'Example profile. Confirm actual collection and field mappings in your environment.';
+          else if (profileSummary.missing.length) telemetry = `Still to confirm: ${profileSummary.missing.map(key => profileFields[key]).join(', ')}.`;
+          else telemetry = 'Profile details supplied. Confirm that these sources cover this technique in your environment.';
+        }
         $('ai-pilot-explanation').textContent = result.explain(selected);
         $('ai-pilot-telemetry').textContent = telemetry;
-        draft.value = compose(selected, { mode: mode.value, target: target.value, context: telemetry });
+        draft.value = compose(selected, {
+          mode: mode.value, target: target.value, ...(environment ? { environment } : { context: telemetry }),
+        });
+        copyButton.textContent = environment && profileSummary.status === 'provided-unverified'
+          ? 'Copy draft prompt' : 'Copy clarification prompt';
         copyStatus.textContent = '';
       }
-      choices.onchange = mode.onchange = target.onchange = updateDraft;
+      choices.onchange = mode.onchange = target.onchange = useProfile.onchange = updateDraft;
       updateDraft();
       output.hidden = false;
       status.textContent = message;
@@ -99,10 +125,14 @@
         return;
       }
       const message = result.ambiguousTarget
-        ? 'Local catalog match. Multiple targets were mentioned. Choose the output target below.'
+        ? 'Local catalog match. Choose the output target below to resolve the requested query format.'
         : 'Local catalog match. Confirm the technique and settings before copying.';
+      const applied = getAppliedProfile();
+      const profile = applied ? structuredClone(applied) : null;
       render(result.matches, {
-        mode: result.mode, target: result.target, telemetry: missingTelemetry,
+        mode: result.mode, target: result.target, telemetry: missingTelemetry, profile,
+        allowProfileTarget: result.allowProfileTarget, ambiguousTarget: result.ambiguousTarget,
+        profileSummary: profile ? globalThis.PAD_ENVIRONMENT.summarize(profile) : null,
         explain: record => `${record.domain} · ${record.tactics.join(' · ')}`,
       }, message);
       $('ai-pilot-result-title').focus();
@@ -178,12 +208,12 @@
       dialog.close();
       openTechnique(selected.id);
     });
-    $('ai-pilot-copy').addEventListener('click', async () => {
+    copyButton.addEventListener('click', async () => {
       if (!selected) return;
       const text = draft.value;
       try {
         await navigator.clipboard.writeText(text);
-        if (dialog.open && draft.value === text) copyStatus.textContent = 'Clarification prompt copied.';
+        if (dialog.open && draft.value === text) copyStatus.textContent = 'Draft prompt copied.';
       } catch {
         if (!dialog.open || draft.value !== text) return;
         $('ai-pilot-prompt').open = true;

@@ -112,6 +112,62 @@ async function run(environment = process.env) {
       assert.equal(await page.getByRole('heading', { name: 'Your environment' }).isVisible(), true);
     });
 
+    await check('detection assistant reuses only an applied and compatible local profile', async () => {
+      await goto('?technique=T1001');
+      const marker = 'SYNTHETIC_ASSISTANT_LOCAL_TABLE';
+      await page.getByRole('button', { name: 'New profile', exact: true }).click();
+      await page.getByLabel('Profile name', { exact: true }).fill('Synthetic assistant profile');
+      await page.getByLabel('Profile output target', { exact: true }).selectOption('Sentinel KQL');
+      await page.locator('#environment-tables').fill(marker);
+      await saveProfile();
+
+      const openAssistant = () => page.getByRole('button', { name: 'Detection assistant', exact: true }).click();
+      const closeAssistant = () => page.getByRole('button', { name: 'Close detection assistant' }).click();
+      const find = async value => {
+        const input = page.getByRole('searchbox', { name: 'What do you want to detect?' });
+        await input.fill(value); await input.press('Enter');
+        await page.locator('#ai-pilot-result').waitFor();
+      };
+      const outputTarget = page.locator('#ai-pilot-target');
+      const preview = page.locator('#ai-pilot-draft');
+      const profile = page.getByRole('checkbox', { name: 'Use applied environment profile' });
+      await openAssistant();
+      await find('Detect local user account creation');
+      assert.equal(await outputTarget.inputValue(), 'Platform-neutral');
+      assert.doesNotMatch(await preview.inputValue(), new RegExp(marker));
+      await closeAssistant();
+
+      await applyProfile();
+      await page.waitForFunction(() => document.getElementById('target').value === 'Sentinel KQL');
+      const existing = 'Synthetic existing workbench draft';
+      await page.locator('#prompt').fill(existing);
+      await openAssistant();
+      await find('Detect local user account creation');
+      assert.equal(await outputTarget.inputValue(), 'Sentinel KQL');
+      assert.equal(await profile.isChecked(), true);
+      assert.match(await preview.inputValue(), new RegExp(marker));
+      assert.match(await page.locator('#ai-pilot-telemetry').textContent(), /data sources.*field mappings/);
+      await profile.uncheck();
+      assert.doesNotMatch(await preview.inputValue(), new RegExp(marker));
+      await profile.check();
+      await outputTarget.selectOption('Defender XDR');
+      assert.equal(await profile.isVisible(), false);
+      assert.doesNotMatch(await preview.inputValue(), new RegExp(marker));
+      await find('Detect T1136.001 with KQL');
+      assert.equal(await outputTarget.inputValue(), 'Platform-neutral');
+      assert.match(await page.locator('#ai-pilot-status').textContent(), /resolve the requested query format/);
+      assert.doesNotMatch(await preview.inputValue(), new RegExp(marker));
+
+      await page.locator('#ai-pilot-examples summary').click();
+      await page.getByRole('button', { name: 'Show local example' }).click();
+      assert.equal(await page.locator('#ai-pilot-profile').isVisible(), false);
+      assert.doesNotMatch(await preview.inputValue(), new RegExp(marker));
+      await closeAssistant();
+      assert.equal(await page.locator('#prompt').inputValue(), existing);
+      assert.equal(await page.locator('#target').inputValue(), 'Sentinel KQL');
+      assert.equal(requests.some(req => req.url.includes(marker) || req.body.includes(marker)), false);
+    });
+
     await check('saving and applying a profile opens its draft and preserves earlier edits', async () => {
       await goto('?technique=T1001&target=Panther%20Python');
       const original = 'Synthetic earlier draft retained across save and apply.';

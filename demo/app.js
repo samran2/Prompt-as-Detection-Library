@@ -600,6 +600,7 @@
   globalThis.PAD_AI_PILOT_UI?.create({
     document, catalog, getRecord: id => recordIndex.get(id), compose: core.composePrompt,
     modes: Object.keys(core.MODES), targets: core.TARGETS,
+    getAppliedProfile: () => state.environment,
     openTechnique: id => { navigate(id); activateTab($('tab-source'), true); },
   });
   filter(true);

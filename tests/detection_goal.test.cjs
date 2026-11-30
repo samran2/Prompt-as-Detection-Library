@@ -37,9 +37,13 @@ test('exact IDs take precedence, unknown explicit IDs stay unresolved, and alter
 
 test('conflicting products and unspecified KQL stay platform-neutral for explicit user selection', () => {
   assert.deepEqual(goal.suggest('Hunt T1059.001 in Sentinel KQL and Defender XDR', catalog), {
-    mode: 'hunt', target: 'Platform-neutral', matches: ['T1059.001'], ambiguousTarget: true,
+    mode: 'hunt', target: 'Platform-neutral', matches: ['T1059.001'], ambiguousTarget: true, allowProfileTarget: false,
   });
-  assert.equal(goal.suggest('T1136.001 with KQL', catalog).target, 'Platform-neutral');
+  assert.deepEqual(goal.suggest('T1136.001 with KQL', catalog), {
+    mode: 'detect', target: 'Platform-neutral', matches: ['T1136.001'], ambiguousTarget: true, allowProfileTarget: false,
+  });
+  assert.equal(goal.suggest('T1001', catalog).allowProfileTarget, true);
+  assert.equal(goal.suggest('T1001 with platform-neutral output', catalog).allowProfileTarget, false);
   assert.equal(goal.suggest('T1001 with Defender XDR', catalog).target, 'Defender XDR');
   assert.equal(goal.suggest('T1001 with Sigma YAML', catalog).target, 'Sigma');
   assert.equal(goal.suggest('T1001 with Panther Python', catalog).target, 'Panther Python');
