@@ -7,6 +7,8 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Refined the Workbench and Research tools with higher-contrast neutral
+  surfaces, a clearer type hierarchy and a shared sources and actions bar.
 - Added an offline telemetry-first reference pilot for ATT&CK T1136.001. The
   Workbench separates field-level profile readiness from published synthetic
   results and provides either a bounded draft or a clarification request.
