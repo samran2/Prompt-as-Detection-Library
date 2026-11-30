@@ -29,7 +29,7 @@ module.exports = async function referenceProfileFitChecks({ page, base, check })
     const accept = fit.getByRole('button', { name: 'Confirm these mappings for this tab' });
     await open.click();
     assert.match(await dialog.locator('#reference-pilot-evidence').textContent(), /npm run reference:verify/);
-    await fit.locator('summary').click();
+    await fit.getByText('What can I detect with this profile?', { exact: true }).click();
     assert.match(await count.textContent(), /^0 of 12/);
     assert.doesNotMatch(await draft.inputValue(), /SampleSecurity/);
     await accept.click();
