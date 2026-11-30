@@ -531,7 +531,9 @@
     await Promise.all(drafts.map(async draft => { draft.templateSha256 = await globalThis.PAD_WORKSPACE.hash(draft.template); }));
     return snapshot;
   }
+  let referencePilotUI;
   async function restoreWorkspace(workspace) {
+    referencePilotUI?.reset();
     environmentUI?.cancelPending();
     const activeEnvironment = workspace.activeEnvironment || null;
     const environmentHash = activeEnvironment ? await globalThis.PAD_ENVIRONMENT.hash(activeEnvironment) : '';
@@ -579,6 +581,13 @@
       if (state.selected) { loadPrompt(); renderRelationshipMap(state.selected); }
       syncUrl(); notify('Profile applied. Earlier drafts are kept in this workspace.');
     },
+  });
+  referencePilotUI = globalThis.PAD_REFERENCE_PILOT_UI?.create({
+    document,
+    pilot: globalThis.PAD_REFERENCE_PILOT_DATA,
+    model: globalThis.PAD_REFERENCE_PILOT,
+    getProfiles: () => environmentUI.snapshot().profiles,
+    getSelectedId: () => $('environment-select').value || state.environment?.id || '',
   });
   filter(true);
   applyTheme(initialTheme);

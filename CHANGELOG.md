@@ -5,6 +5,12 @@ This file records changes actually made. Planned work belongs in
 [verification](docs/verification.md). Dates and results from earlier
 conversations are not independent release evidence.
 
+## Unreleased
+
+- Added an offline telemetry-first reference pilot for ATT&CK T1136.001. The
+  Workbench separates field-level profile readiness from published synthetic
+  results and provides either a bounded draft or a clarification request.
+
 ## [0.4.0.dev4] - Environment profiles and guided creation
 
 ### Added

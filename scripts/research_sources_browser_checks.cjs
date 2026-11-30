@@ -46,7 +46,12 @@ module.exports = async function sourceChecks({ page, base, check, output, screen
   const setTheme = async theme => {
     await page.locator('#settings-open').click();
     await page.locator('#theme').selectOption(theme);
-    await page.locator('#settings-done').click();
+    // The close event is queued. Its application listener restores focus, so
+    // wait for it before starting a separate keyboard interaction.
+    await page.locator('#settings-dialog').evaluate(dialog => new Promise(resolve => {
+      dialog.addEventListener('close', () => resolve(), { once: true });
+      dialog.querySelector('#settings-done').click();
+    }));
   };
   await check('LOLBAS uses exact source fields without inheriting GTFOBins parent mappings', async () => {
     await select('T1218.005');
@@ -94,14 +99,14 @@ module.exports = async function sourceChecks({ page, base, check, output, screen
       await sourceCard('LOLDrivers').locator('.research-mapping-details').evaluate(node => { node.open = true; });
       await sourceCard('LOLDrivers').locator('.research-mapping-proof').first().evaluate(node => { node.open = true; });
       await setTheme(theme);
-      const first = cards.locator('a:visible').first();
-      // Establish a real keyboard focus transition after using a programmatic
-      // anchor only to choose the deterministic starting point. Chromium's
-      // :focus-visible heuristic differs by host platform for direct focus().
+      const links = sourceCard('LOLBAS').locator('.research-source-links > a');
+      const first = links.nth(0);
+      const next = links.nth(1);
+      // Use adjacent public links to isolate the forward Tab transition.
       await first.focus();
-      await page.keyboard.press('Shift+Tab');
+      assert.equal(await first.evaluate(node => node === document.activeElement), true);
       await page.keyboard.press('Tab');
-      const focus = await first.evaluate(node => ({
+      const focus = await next.evaluate(node => ({
         active: node === document.activeElement,
         withinCards: Boolean(node.closest('#desk-external-sources')),
         visibleFocus: node.matches(':focus-visible'),
