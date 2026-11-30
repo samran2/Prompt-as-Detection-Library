@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 
-module.exports = async function sourceChecks({ page, base, check, output, screenshot }) {
+module.exports = async function sourceChecks({ page, base, check, output, screenshot, linkTabKey }) {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(new URL('?technique=T1059.001', base).href);
   await page.locator('#prompt').waitFor();
@@ -105,7 +105,7 @@ module.exports = async function sourceChecks({ page, base, check, output, screen
       // Use adjacent public links to isolate the forward Tab transition.
       await first.focus();
       assert.equal(await first.evaluate(node => node === document.activeElement), true);
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(linkTabKey);
       const focus = await next.evaluate(node => ({
         active: node === document.activeElement,
         withinCards: Boolean(node.closest('#desk-external-sources')),

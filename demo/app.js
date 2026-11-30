@@ -445,6 +445,7 @@
   });
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const visibleTabs = () => tabs.filter(tab => !tab.hidden);
+  const evidenceAnchors = new Set(['#evidence-overview', '#evidence-telemetry', '#evidence-references', '#desk-external-sources-title', '#evidence-review']);
   function activateTab(tab, focus = false, recordChange = true) {
     if (!tab) return;
     if (tab.hidden) {
@@ -453,6 +454,10 @@
       notify(`${hiddenName} is hidden in Settings. Prompt opened instead.`);
     }
     tabs.forEach(button => { const selected = button === tab; button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1; $(button.getAttribute('aria-controls')).hidden = !selected; });
+    if (tab.id !== 'tab-source' && evidenceAnchors.has(window.location?.hash)) {
+      const { pathname, search } = window.location;
+      window.history?.replaceState?.(null, '', `${pathname}${search}`);
+    }
     if (focus) tab.focus();
     if (recordChange) changed();
   }
@@ -598,6 +603,11 @@
   $('app-content').hidden = false;
   $('workbench').setAttribute('aria-busy', 'false');
   deskUI.selected(Boolean(restored.technique));
+  const evidenceAnchor = window.location?.hash;
+  if (restored.technique && state.selected && evidenceAnchors.has(evidenceAnchor)) {
+    activateTab($('tab-source'), false, false);
+    if (!$('panel-source').hidden) $(evidenceAnchor.slice(1)).scrollIntoView();
+  }
   try {
     workspaceUI = globalThis.PAD_WORKSPACE_UI.create({ document, catalog, core, sources, capture: captureWorkspace, restore: restoreWorkspace, navigate });
     workspaceUI.selectionChanged(state.selected);

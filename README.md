@@ -23,8 +23,8 @@ The live demo follows the latest deliberately approved `main` deployment. Check
 the [candidate status](docs/environment-publication-status.json) for the exact
 review, CI and Pages state of newer work before treating it as hosted.
 
-[Open research tools →](https://samran2.github.io/Prompt-as-Detection-Library/research.html)
-Navigator coverage, CAR analytics, Attack Flow authoring, manual observable
+[Explore the ATT&CK matrix →](https://samran2.github.io/Prompt-as-Detection-Library/research.html#coverage)
+Technique browsing, Navigator exports, CAR analytics, Attack Flow authoring, manual observable
 assessments and offline lab evidence exchange. [Guide](docs/research-tools.md).
 
 Search the pinned library, adapt a prompt and download it directly in your browser.

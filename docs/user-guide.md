@@ -25,6 +25,9 @@ current choices. In the profile editor, **Save and apply profile** opens the
 draft for that profile's target. **Save profile** keeps the profile for later.
 Earlier drafts remain available in the workspace.
 
+In Quick mode, **Copy prompt** sits above the editor. **Environment settings**
+jumps to profiles and telemetry notes further down the Prompt tab.
+
 ## Understand the workbench
 
 | Area | Purpose |
@@ -35,6 +38,10 @@ Earlier drafts remain available in the workspace.
 | Flow | Arrange ATT&CK techniques into a research hypothesis. It is not observed activity or an executable attack. |
 | Compare | Compare source metadata and evidence readiness for up to two techniques. |
 | Research tools | Open separate coverage, Navigator, CAR, lab and source-diff workflows. |
+
+In **Research tools**, choose a domain and tactic in the **ATT&CK technique
+matrix**. Select a technique to open its Evidence tab. The section links jump to
+the overview, telemetry, linked references, external sources, or review checklist.
 
 ATLAS does not inherit unsupported ATT&CK, CAR or Attack Flow relationships.
 Missing mappings stay missing. D3FEND relationships are defensive research

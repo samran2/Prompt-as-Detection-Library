@@ -97,6 +97,19 @@ async function run(environment = process.env) {
       assert.equal(await page.locator('#guide-step-title').evaluate(node => node === document.activeElement), true);
       assert.equal(await review.isVisible(), false);
       assert.equal(await page.getByRole('button', { name: /^Copy prompt/ }).isVisible(), true);
+      assert.equal(await page.locator('#copy').evaluate(button =>
+        Boolean(button.compareDocumentPosition(document.getElementById('prompt')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+    });
+
+    await check('quick composition places the draft before environment settings and offers direct access', async () => {
+      await goto('?technique=T1001');
+      assert.equal(await page.locator('#copy').evaluate(button =>
+        Boolean(button.compareDocumentPosition(document.getElementById('guide-environment')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+      const settings = page.getByRole('link', { name: 'Environment settings', exact: true });
+      await settings.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(new URL(page.url()).hash, '#guide-environment');
+      assert.equal(await page.getByRole('heading', { name: 'Your environment' }).isVisible(), true);
     });
 
     await check('saving and applying a profile opens its draft and preserves earlier edits', async () => {

@@ -77,6 +77,8 @@
       $('guide-step-description').textContent = STEPS[guideStep - 1][1];
       GROUPS.forEach((id, index) => { $(id).hidden = composer === 'guided' && guideStep !== index + 1; });
       $('guide-previous').disabled = guideStep === 1; $('guide-next').disabled = guideStep === 4;
+      $('guide-previous').hidden = guideStep === 1;
+      $('guide-next').hidden = guideStep === 4;
       $('guide-review').hidden = guideStep === 4;
     }
     function moveStep(delta) {

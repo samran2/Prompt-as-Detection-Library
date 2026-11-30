@@ -45,6 +45,8 @@ function contrastRatio(first, second) {
   // WebKit screenshot internals inject an inline stylesheet blocked by the app's
   // unchanged CSP. Keep functional console checks strict; capture other engines.
   const screenshot = async options => { if (engine !== 'webkit') await page.screenshot(options); };
+  // macOS WebKit's default Tab behavior skips links. Option+Tab includes them.
+  const linkTabKey = engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   page.on('dialog', dialog => {
     if (dialog.type() === 'beforeunload') return dialog.accept();
     if (page.listenerCount('dialog') === 1) return dialog.dismiss();
@@ -444,9 +446,7 @@ function contrastRatio(first, second) {
     });
     await check('skip link and primary controls expose visible keyboard focus', async () => {
       await page.goto(defaultView);
-      // macOS WebKit's default keyboard preference skips links with Tab;
-      // Option+Tab traverses every interactive element without changing the OS.
-      await page.keyboard.press(engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+      await page.keyboard.press(linkTabKey);
       assert.equal(await page.evaluate(() => document.activeElement.className), 'skip');
       const skipBox = await page.locator('.skip').boundingBox();
       assert.ok(skipBox && skipBox.y >= 0);
@@ -537,7 +537,7 @@ function contrastRatio(first, second) {
       assert.equal(await page.locator('#technique-id').textContent(), 'AML.T0051.001');
       assert.match(await page.locator('#prompt').inputValue(), /MITRE ATLAS 2026\.08/);
     });
-    await require('./research_sources_browser_checks.cjs')({ page, base, check, output, screenshot });
+    await require('./research_sources_browser_checks.cjs')({ page, base, check, output, screenshot, linkTabKey });
     await require('./research_browser_checks.cjs')({ page, base, check, output, screenshot });
     await require('./premium_browser_checks.cjs')({ page, base, check, output });
     await require('./reference_pilot_browser_checks.cjs')({ page, base, check, output, screenshot });
@@ -546,7 +546,7 @@ function contrastRatio(first, second) {
     await check('no browser console errors or external requests', async () => { assert.deepEqual(failures, []); assert.deepEqual(external, []); });
     const limitations = ['No screen-reader audit or complete WCAG certification.', 'Clipboard denial tested; actual platform clipboard success is not asserted.', 'Hosted GitHub Pages and original application were not tested.'];
     if (engine === 'webkit') limitations.push('WebKit screenshots omitted: locked Playwright screenshot preparation injects an inline style rejected by the application CSP. Functional checks and unfiltered console checks remain enabled; Chromium and Firefox provide visual evidence.');
-    if (engine === 'webkit' && process.platform === 'darwin') limitations.push('macOS WebKit skip-link keyboard traversal uses Option+Tab because the default platform Tab preference excludes links.');
+    if (engine === 'webkit' && process.platform === 'darwin') limitations.push('macOS WebKit link traversal uses Option+Tab because the default platform Tab preference excludes links.');
     const diagnostics = reportDiagnostics({ errors: failures, externalRequests: external });
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ version:project.version, catalogRecords:combinedCatalog.length, attackRecords:catalog.length, atlasRecords:atlasCatalog.length, engine, browser: browser.version(), node: process.version, basePath:boundary.basePath, checks: results, failures: diagnostics.errors, externalRequests: diagnostics.externalRequests, limitations }, null, 2) + '\n');
     console.log(`${results.length} browser checks passed.`);
