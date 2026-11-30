@@ -88,6 +88,36 @@ async function run(environment = process.env) {
       await quick(); assert.equal(await page.locator('#prompt').isVisible(), true);
     });
 
+    await check('review draft skips intermediate steps and focuses the review heading', async () => {
+      await goto();
+      const review = page.getByRole('button', { name: 'Review draft', exact: true });
+      await review.focus();
+      await page.keyboard.press('Enter');
+      assert.match(await page.locator('#guide-step-title').textContent(), /Step 4 of 4/);
+      assert.equal(await page.locator('#guide-step-title').evaluate(node => node === document.activeElement), true);
+      assert.equal(await review.isVisible(), false);
+      assert.equal(await page.getByRole('button', { name: /^Copy prompt/ }).isVisible(), true);
+    });
+
+    await check('saving and applying a profile opens its draft and preserves earlier edits', async () => {
+      await goto('?technique=T1001&target=Panther%20Python');
+      const original = 'Synthetic earlier draft retained across save and apply.';
+      await page.locator('#prompt').fill(original);
+      await guided();
+      await page.locator('#guide-next').click();
+      await page.getByRole('button', { name: 'New profile', exact: true }).click();
+      await page.getByLabel('Profile name', { exact: true }).fill('Synthetic review shortcut');
+      await page.getByLabel('Profile output target', { exact: true }).selectOption('Sentinel KQL');
+      await page.getByRole('button', { name: 'Save and apply profile', exact: true }).click();
+      await page.getByRole('heading', { name: /Step 4 of 4/ }).waitFor();
+      assert.equal(await page.locator('#target').inputValue(), 'Sentinel KQL');
+      assert.match(await page.locator('#prompt').inputValue(), /Synthetic review shortcut/);
+      await quick();
+      page.once('dialog', dialog => dialog.accept());
+      await page.locator('#target').selectOption('Panther Python');
+      assert.equal(await page.locator('#prompt').inputValue(), original);
+    });
+
     await check('existing technique links open quick composition and retain the OT alias', async () => {
       await goto('?domain=OT&q=T0800&technique=T0800');
       assert.equal(await page.getByRole('combobox', { name: 'Prompt creation', exact: true }).inputValue(), 'quick');

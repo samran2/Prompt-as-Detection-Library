@@ -5,6 +5,19 @@ This file records changes actually made. Planned work belongs in
 [verification](docs/verification.md). Dates and results from earlier
 conversations are not independent release evidence.
 
+## Unreleased
+
+- Refined the Workbench and Research tools with higher-contrast neutral
+  surfaces, a clearer type hierarchy and a shared sources and actions bar.
+- Added direct review from any guided step and one-action profile save and
+  application. The reference copy action is beside the readiness status.
+- Added an offline telemetry-first reference pilot for ATT&CK T1136.001. The
+  Workbench separates field-level profile readiness from published synthetic
+  results and provides either a bounded draft or a clarification request.
+- Extended the pilot to four endpoint, four identity and four cloud audit
+  references. Each has a pinned ATT&CK link, vendor field mapping, four
+  synthetic outcomes and its own evidence report. Native tests remain pending.
+
 ## [0.4.0.dev4] - Environment profiles and guided creation
 
 ### Added

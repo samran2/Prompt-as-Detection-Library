@@ -29,6 +29,12 @@
   <script defer src="./preferences.js"></script>
   <script defer src="./workbench-ui.js"></script>
   <script defer src="./environment-ui.js"></script>
+  <script defer src="./reference-pilot-data.js"></script>
+  <script defer src="./reference-pilot-expansion-data.js"></script>
+  <script defer src="./reference-pilot.js"></script>
+  <script defer src="./reference-pilot-expansion.js"></script>
+  <script defer src="./reference-profile-fit.js"></script>
+  <script defer src="./reference-pilot-ui.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -36,8 +42,7 @@
   <div class="shell">
     <aside class="sidebar" aria-label="Library navigation">
       <a class="brand" href="./index.html" aria-label="Prompt-as-Detection library home">
-        <svg class="brand-mark" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 3 35 9v12c0 9-9 16-15 20C14 37 5 30 5 21V9Z"/><path d="m13 20 5 5 10-12"/></svg>
-        <span>Prompt-as-<br>Detection<span class="brand-caption">THE PROMPT LIBRARY</span></span>
+        <span>Prompt-as-Detection</span>
       </a>
       <nav aria-label="Library views">
         <a class="nav-item current" href="#workbench" aria-current="page"><span aria-hidden="true">▤</span> Library</a>
@@ -47,9 +52,7 @@
         <button class="nav-item" id="about-open"><span aria-hidden="true">ⓘ</span> About the library</button>
       </nav>
       <div class="sidebar-note">
-        <span class="eyebrow">REFERENCE SNAPSHOT</span>
-        <strong>ATT&amp;CK + ATLAS AI</strong>
-        <p>All active techniques.<br>Every prompt is a draft.</p>
+        <strong>ATT&amp;CK 19.2 · ATLAS AI</strong>
         <span class="version">Workbench 0.4.0-dev.4</span>
       </div>
     </aside>
@@ -64,20 +67,21 @@
       </section>
       <div id="app-content" hidden>
       <header class="workspace-header">
-        <div><p class="eyebrow">EXPLORE. ADAPT. DETECT.</p><h1>Detection workbench</h1></div>
+        <h1>Detection workbench</h1>
         <div class="header-actions">
           <button id="command-open" class="quiet-button" aria-label="Search techniques and commands">Search <kbd>⌘ / Ctrl K</kbd></button>
           <button id="settings-open" class="quiet-button" aria-haspopup="dialog"><span aria-hidden="true">⚙</span><span>Settings</span></button>
-          <span class="demo-badge"><span aria-hidden="true">◈</span> Full active library</span>
         </div>
       </header>
-      <details class="snapshot-details"><summary>Source snapshots · local-first · unvalidated drafts</summary><div class="library-notice" aria-label="Library snapshot">
+      <div class="workbench-bar">
+      <details class="snapshot-details"><summary>Sources and scope</summary><div class="library-notice" aria-label="Library snapshot">
         <div class="snapshot-primary"><span class="snapshot-label">Active coverage</span><strong id="library-count">Loading active library…</strong><span>Every record is a draft unless review evidence says otherwise.</span></div>
         <div class="snapshot-meta"><span class="snapshot-label">Pinned sources</span><strong id="source-versions">ATT&amp;CK 19.2 · ATLAS</strong><span>Enterprise · Mobile · ICS/OT · AI</span></div>
         <div class="snapshot-meta"><span class="snapshot-label">Privacy boundary</span><strong>Runs in this browser</strong><span>No account · no telemetry</span></div>
         <p id="coverage-summary"></p>
       </div></details>
-      <div class="desk-toolbar"><button id="mobile-open" class="text-button">Browse techniques</button><button id="compare-open" class="text-button">Compare <span id="compare-count" class="tab-count">0</span></button></div>
+      <div class="desk-toolbar"><button id="mobile-open" class="text-button">Browse techniques</button><button id="reference-pilot-open" class="text-button" aria-haspopup="dialog" hidden>Reference pilot</button><button id="compare-open" class="text-button">Compare <span id="compare-count" class="tab-count">0</span></button></div>
+      </div>
       <div class="workspace" id="desk" data-mobile-view="list">
         <section class="catalog" id="technique-catalog" aria-labelledby="library-heading">
           <div class="catalog-controls">
@@ -118,9 +122,9 @@
               <button id="tab-prompt" role="tab" aria-selected="true" aria-controls="panel-prompt">Prompt</button><button id="tab-source" role="tab" aria-selected="false" aria-controls="panel-source" tabindex="-1">Evidence</button><button id="tab-defenses" role="tab" aria-selected="false" aria-controls="panel-defenses" tabindex="-1">Defenses</button><button id="tab-flow" role="tab" aria-selected="false" aria-controls="panel-flow" tabindex="-1">Flow</button>
             </div>
             <section id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt">
-              <div class="composer-heading"><label for="composer-mode">Prompt creation<select id="composer-mode"><option value="guided">Guided</option><option value="quick">Quick</option></select></label><p>One technique. Your environment. A focused starting point.</p></div>
+              <div class="composer-heading"><label for="composer-mode">Prompt creation<select id="composer-mode"><option value="guided">Guided</option><option value="quick">Quick</option></select></label></div>
               <p id="environment-status" class="action-status" role="status" aria-live="polite"></p>
-              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next">Next step</button></div></div>
+              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next">Next step</button><button id="guide-review" class="text-button">Review draft</button></div></div>
               <div id="guide-task">
               <div class="configuration"><label>Mode<select id="mode"><option value="detect">Detect</option><option value="hunt">Hunt</option><option value="triage">Triage</option><option value="validate">Validate</option></select></label><label>Output target<select id="target"></select></label></div>
               </div>
@@ -213,6 +217,50 @@
     <p id="settings-status" class="action-status" role="status" aria-live="polite"></p>
     <div class="actions settings-actions"><button id="settings-show-all">Show all modules</button><button id="settings-done" class="primary">Done</button></div>
   </dialog>
+  <dialog id="reference-pilot-dialog" aria-labelledby="reference-pilot-title" aria-describedby="reference-pilot-description">
+    <div class="dialog-heading"><div><p class="pilot-kicker" id="reference-pilot-id"></p><h2 id="reference-pilot-title" tabindex="-1" autofocus>Reference pilot</h2></div><button id="reference-pilot-close" aria-label="Close reference pilot">×</button></div>
+    <p id="reference-pilot-description">Check your telemetry, inspect the published evidence and copy a draft for this case.</p>
+    <div id="reference-pilot-case-group" hidden>
+      <label for="reference-pilot-case">Reference case</label>
+      <select id="reference-pilot-case"></select>
+    </div>
+    <label for="reference-pilot-profile">Pilot environment profile</label>
+    <select id="reference-pilot-profile"><option value="">No saved environment selected</option></select>
+    <p class="fine-print" id="reference-pilot-profile-note">Create a profile in Prompt → Your environment. Confirmations for this pilot stay in this tab.</p>
+    <details class="pilot-section" id="reference-pilot-fit" hidden>
+      <summary>What can I detect with this profile?</summary>
+      <p id="reference-pilot-fit-count" role="status"></p>
+      <p class="fine-print" id="reference-pilot-fit-help"></p>
+      <details id="reference-pilot-fit-review" open hidden>
+        <summary>Review declared mappings</summary>
+        <ul id="reference-pilot-fit-mappings" class="pilot-fit-list"></ul>
+        <button id="reference-pilot-fit-confirm">Confirm these mappings for this tab</button>
+      </details>
+      <ul id="reference-pilot-fit-cases" class="pilot-fit-list"></ul>
+    </details>
+    <section class="pilot-section" aria-labelledby="reference-pilot-requirements-title">
+      <h3 id="reference-pilot-requirements-title">Required telemetry</h3>
+      <p id="reference-pilot-requirements"></p>
+      <button id="reference-pilot-confirm-all">Confirm this table and all listed fields</button>
+      <p id="reference-pilot-readiness" class="pilot-readiness" role="status"></p>
+      <div class="actions pilot-copy-actions"><button id="reference-pilot-copy" class="primary">Copy draft prompt</button></div>
+      <p id="reference-pilot-copy-status" class="action-status" role="status"></p>
+      <details id="reference-pilot-field-options">
+        <summary>Review table and field availability</summary>
+        <div id="reference-pilot-fields" class="pilot-fields"></div>
+      </details>
+    </section>
+    <section class="pilot-section" id="reference-pilot-evidence" aria-labelledby="reference-pilot-evidence-title">
+      <h3 id="reference-pilot-evidence-title">Published evidence</h3>
+      <div id="reference-pilot-evidence-body"></div>
+      <p class="fine-print">Replay the published synthetic cases from the repository checkout with <code>npm run reference:verify</code>.</p>
+    </section>
+    <section class="pilot-section" aria-labelledby="reference-pilot-draft-title">
+      <h3 id="reference-pilot-draft-title">Draft prompt</h3>
+      <label for="reference-pilot-draft" class="sr-only">Reference pilot draft prompt</label>
+      <textarea id="reference-pilot-draft" rows="7" readonly spellcheck="false"></textarea>
+    </section>
+  </dialog>
   <dialog id="guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
     <div class="dialog-heading"><h2 id="guide-title" tabindex="-1">How to use the workbench</h2><button id="guide-close" aria-label="Close user guide">×</button></div>
     <p id="guide-intro">Find a technique, review its source and build a draft prompt. The workbench does not run detections or send your text to a model.</p>
@@ -242,7 +290,7 @@
     <section><h3>Collections</h3><label for="collection-name">New collection name</label><input id="collection-name" maxlength="120"><button id="collection-create">Create collection</button><label for="collection-select">Collection</label><select id="collection-select"></select><button id="collection-add">Add selected technique</button><ul id="collection-items"></ul></section>
   </dialog>
   <dialog id="environment-dialog" aria-labelledby="environment-dialog-title">
-    <h2 id="environment-dialog-title">Environment profile</h2><p>Enter only information you have confirmed. Leave anything unknown empty. Saving a profile does not replace a prompt.</p>
+    <h2 id="environment-dialog-title">Environment profile</h2><p>Leave unknown information empty. Apply the profile to open a prompt using these details.</p>
     <label for="environment-name">Profile name</label><input id="environment-name" maxlength="120" required autocomplete="off">
     <label for="environment-target">Profile output target</label><select id="environment-target"></select>
     <label for="environment-system">Operating environment</label><textarea id="environment-system" maxlength="4000" rows="2" placeholder="For example: Windows endpoints in a synthetic training environment"></textarea>
@@ -250,7 +298,7 @@
     <label for="environment-tables">Tables or log types</label><textarea id="environment-tables" maxlength="4000" rows="2" placeholder="Exact table, index, source type or log type names"></textarea>
     <label for="environment-fieldMappings">Field mappings</label><textarea id="environment-fieldMappings" maxlength="4000" rows="3" placeholder="One mapping per line: meaning = actual field name"></textarea>
     <label for="environment-limitations">Known gaps and limitations</label><textarea id="environment-limitations" maxlength="4000" rows="2" placeholder="Missing sources, retention limits, product version or schema caveats"></textarea>
-    <p id="environment-error" role="alert" tabindex="-1"></p><div class="actions"><button id="environment-save" class="primary">Save profile</button><button id="environment-cancel">Cancel</button></div>
+    <p id="environment-error" role="alert" tabindex="-1"></p><div class="actions"><button id="environment-save-apply" class="primary">Save and apply profile</button><button id="environment-save">Save profile</button><button id="environment-cancel">Cancel</button></div>
   </dialog>
   <dialog id="environment-preview-dialog" aria-labelledby="environment-preview-title"><h2 id="environment-preview-title">Review environment profile</h2><p>Import creates a separate profile. It does not apply it or overwrite existing work.</p><pre id="environment-preview-text" class="environment-summary"></pre><div class="actions"><button id="environment-import-confirm">Import as new profile</button><button id="environment-import-cancel">Cancel import</button></div></dialog>
   <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">About the library</h2><button id="about-close" aria-label="Close about dialog">×</button></div><p>An independently rebuilt prompt library covering 918 active Enterprise, Mobile, and ICS/OT records in MITRE ATT&amp;CK 19.2, plus 197 AI techniques and subtechniques in MITRE ATLAS 2026.08. ATT&amp;CK excludes revoked and deprecated records; ATLAS includes every technique record present in its pinned release.</p><p>The original v0.2.0 application source remains unavailable. This workbench is an independent implementation. Every prompt is an unvalidated draft unless its record explicitly displays stronger review evidence; no model is called and no detection is certified or executed. ATLAS source threat maturity is not evidence of prompt validation.</p><p>Search, composition, comparison, edits, and downloads run in your browser. Context and drafts stay in memory by default. Export a workspace file to keep them, or explicitly enable unencrypted local autosave. Delete saved workspaces from Workspaces. Use Settings to change display choices, or clear this site's data in your browser to remove all local preferences; downloaded files remain yours to manage. Search, filters, mode, target, selection, comparison and appearance are represented in or restored from the page URL; appearance is also remembered locally when storage is available. Workspace names, drafts, collections, context and module visibility are never added to shared links. The app sends no analyst context. A hosting provider receives ordinary page requests. Source links open only when selected.</p><p>Filtered JSONL includes all matching records across pages as freshly generated templates. Research JSON adds source relationships and explicit validation state. Use Download .txt to save the current editor text, including your edits.</p><p class="fine-print">MITRE ATT&amp;CK is a trademark of The MITRE Corporation. This independent workbench is not endorsed by MITRE. <a href="./THIRD_PARTY_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATT&amp;CK and project licenses</a> · <a href="./ATLAS_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATLAS Apache-2.0 notice and license</a>.</p></dialog>

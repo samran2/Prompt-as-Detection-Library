@@ -24,7 +24,7 @@ function harness({ initialComposer, env = environment, accepted = true, apply } 
     close() { this.open = false; }
   }
   const ids = ['composer-mode','guide-previous','guide-next','guide-step-title','guide-step-description','guide-nav','guide-task','guide-environment','guide-telemetry','guide-result','guide-summary','environment-current','environment-telemetry-summary','environment-status','environment-select','environment-new','environment-edit','environment-copy','environment-delete','environment-export','environment-apply','environment-import','environment-dialog','environment-dialog-title','environment-name','environment-target','environment-system','environment-dataSources','environment-tables','environment-fieldMappings','environment-limitations','environment-save','environment-cancel','environment-error','environment-preview-dialog','environment-preview-text','environment-import-confirm','environment-import-cancel'];
-  ids.forEach(id => nodes.set(id, new Element()));
+  for (const id of [...ids, 'guide-review', 'environment-save-apply', 'prompt']) nodes.set(id, new Element());
   document.getElementById = id => nodes.get(id) || null;
   document.createElement = () => new Element();
   const details = { technique: { id: 'T0800', name: 'Activate Firmware Update Mode' }, mode: 'detect', target: core.TARGETS[0], context: '' };

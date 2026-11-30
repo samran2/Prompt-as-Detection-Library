@@ -1,5 +1,25 @@
 # Verification records
 
+## Telemetry-first reference pilot
+
+PAD-REF-001 was built from `main` at `4496045`. The local Node suite passed
+492 tests, including 17 pilot tests. The Python tooling suite passed 16 tests.
+The reference replay matched 4/4 expected outcomes, and the default comparison
+checked 12 scripted responses across six pairs and rejected 4/4 injected
+negative controls. The replay verifies pinned sources and the exact case
+artifacts. Simulated comparison does not establish a better model answer.
+
+The baseline interaction trial used the same saved, selected Platform-neutral
+profile at T1136.001. The prior generic composer took two actions to apply
+the profile and copy. The pilot took three to open, confirm the displayed
+table and fields, and copy. The baseline offered no equivalent case evidence.
+See the [walkthrough and replay command](reference-pilot.md).
+
+PAD-REF-001 remains `generated`. Native execution, real model comparisons
+and independent human scoring remain pending. These checks apply to the
+checkout and its offline fixtures. The last confirmed Pages workflow used
+the earlier [efe5258 deployment](https://github.com/samran2/Prompt-as-Detection-Library/actions/runs/35474727465).
+
 ## Premium module settings and user guide — 2026-11-14 (Europe/Helsinki)
 
 This local follow-up implements `SPEC-premium-module-settings.md` without changing

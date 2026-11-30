@@ -48,6 +48,27 @@ recorded in the [verification record](docs/verification.md).*
 
 ## What you can do
 
+### Follow a reference case from telemetry to evidence
+
+Open **Reference pilot** in the Workbench from this checkout. Select a saved
+Platform-neutral environment, inspect the Windows account-creation case
+`PAD-REF-001`, and confirm the required table and fields. Review the synthetic
+test outcomes and copy a draft tailored to the confirmed facts. When information
+is missing, the draft asks for it.
+
+Open **What can I detect with this profile?** to check the 12 reference cases
+against explicitly mapped local table and field names. Confirm the mappings
+once for the profile revision, then open a case to inspect its telemetry gaps,
+published results and draft.
+
+The reference pilot covers 12 cases across endpoint, identity and cloud audit,
+with 48 synthetic outcomes. The catalog has 918 ATT&CK and 197 ATLAS entries.
+The reference cases are generated and native execution is pending.
+[Walkthrough](docs/reference-pilot.md) · [All 12 cases and results](docs/reference-pilot-catalog.md) ·
+[PAD-REF-001 result](validation/results/reference-pilot.json).
+
+### Explore the full catalog
+
 - **Find the right technique.** Search Enterprise, Mobile, ICS/OT and ATLAS AI; filter by tactic
   or platform, with bounded pages of 50 records.
 - **Inspect the evidence.** Read complete source descriptions, linked analytics,

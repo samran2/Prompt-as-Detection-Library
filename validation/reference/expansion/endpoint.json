@@ -1,0 +1,212 @@
+[
+  {
+    "id": "PAD-REF-002",
+    "version": "1.0.0",
+    "category": "endpoint",
+    "title": "Windows service installation in the watched scope",
+    "techniqueId": "T1543.003",
+    "strategyId": "DET0552",
+    "analyticId": "AN1527",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=4697",
+    "table": "WindowsSecurity4697",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Event identifier. Windows Security event 4697 records a new service installation." },
+      { "name": "Computer", "source": "System/Computer", "meaning": "Computer that recorded the installation. Retain it for triage context." },
+      { "name": "ServiceName", "source": "EventData/ServiceName", "meaning": "Name of the installed service. Fixtures use a project-defined name." },
+      { "name": "SubjectDomainName", "source": "EventData/SubjectDomainName", "meaning": "Domain or computer name of the requesting account." },
+      { "name": "SubjectUserName", "source": "EventData/SubjectUserName", "meaning": "Account name recorded for the installation request." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Learn: Event 4697 service installation", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4697" }
+    ],
+    "hypothesis": "Review a Windows Security event 4697 for the exact watched fixture service when the recorded account and domain do not match the approved synthetic maintenance identity.",
+    "limitations": [
+      "This case covers service installation for one synthetic name. Existing service modifications and service execution require additional telemetry.",
+      "Routine software deployment can produce the same event type. Use verified actor identity and approved change records when triaging production events."
+    ],
+    "rule": {
+      "match": { "EventID": "4697", "ServiceName": "PAD-Fixture-Scoped-Service" },
+      "exclude": { "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+    },
+    "fixtures": [
+      {
+        "id": "positive",
+        "expected": "match",
+        "row": { "EventID": "4697", "Computer": "pad-fixture-endpoint.example.test", "ServiceName": "PAD-Fixture-Scoped-Service", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      },
+      {
+        "id": "benign",
+        "expected": "no-match",
+        "row": { "EventID": "4697", "Computer": "pad-fixture-endpoint.example.test", "ServiceName": "PAD-Fixture-Scoped-Service", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+      },
+      {
+        "id": "missing-telemetry",
+        "expected": "insufficient-telemetry",
+        "row": { "EventID": "4697", "Computer": "pad-fixture-endpoint.example.test", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      },
+      {
+        "id": "scope-boundary",
+        "expected": "no-match",
+        "row": { "EventID": "4697", "Computer": "pad-fixture-endpoint.example.test", "ServiceName": "PAD-Fixture-Scoped-Service-Neighbor", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      }
+    ]
+  },
+  {
+    "id": "PAD-REF-003",
+    "version": "1.0.0",
+    "category": "endpoint",
+    "title": "Windows scheduled task creation in the watched scope",
+    "techniqueId": "T1053.005",
+    "strategyId": "DET0441",
+    "analyticId": "AN1221",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=4698",
+    "table": "WindowsSecurity4698",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Event identifier. Windows Security event 4698 records creation of a scheduled task." },
+      { "name": "Computer", "source": "System/Computer", "meaning": "Computer that recorded the task creation. Retain it for triage context." },
+      { "name": "TaskName", "source": "EventData/TaskName", "meaning": "Name of the new task, including its Task Scheduler folder. Fixtures use a project-defined task name." },
+      { "name": "SubjectDomainName", "source": "EventData/SubjectDomainName", "meaning": "Domain or computer name of the requesting account." },
+      { "name": "SubjectUserName", "source": "EventData/SubjectUserName", "meaning": "Account name recorded for the task creation request." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Learn: Event 4698 scheduled task creation", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698" }
+    ],
+    "hypothesis": "Review a Windows Security event 4698 for the exact watched fixture task when the recorded account and domain do not match the approved synthetic maintenance identity.",
+    "limitations": [
+      "The scope is task creation for one synthetic name. Task modification, execution and task actions require separate evidence.",
+      "Legitimate scheduling can produce the same event type. Use verified actor identity and approved change records when triaging production events."
+    ],
+    "rule": {
+      "match": { "EventID": "4698", "TaskName": "\\PAD-Fixture-Scoped-Task" },
+      "exclude": { "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+    },
+    "fixtures": [
+      {
+        "id": "positive",
+        "expected": "match",
+        "row": { "EventID": "4698", "Computer": "pad-fixture-endpoint.example.test", "TaskName": "\\PAD-Fixture-Scoped-Task", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      },
+      {
+        "id": "benign",
+        "expected": "no-match",
+        "row": { "EventID": "4698", "Computer": "pad-fixture-endpoint.example.test", "TaskName": "\\PAD-Fixture-Scoped-Task", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+      },
+      {
+        "id": "missing-telemetry",
+        "expected": "insufficient-telemetry",
+        "row": { "EventID": "4698", "Computer": "pad-fixture-endpoint.example.test", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      },
+      {
+        "id": "scope-boundary",
+        "expected": "no-match",
+        "row": { "EventID": "4698", "Computer": "pad-fixture-endpoint.example.test", "TaskName": "\\PAD-Fixture-Scoped-Task-Neighbor", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      }
+    ]
+  },
+  {
+    "id": "PAD-REF-004",
+    "version": "1.0.0",
+    "category": "endpoint",
+    "title": "Windows Security audit log clear on the watched host",
+    "techniqueId": "T1685.005",
+    "strategyId": "DET0532",
+    "analyticId": "AN1472",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=1102",
+    "table": "WindowsSecurity1102",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Event identifier. Windows Security event 1102 records that the Security audit log was cleared." },
+      { "name": "Computer", "source": "System/Computer", "meaning": "Computer that recorded the event. Fixtures use one watched host." },
+      { "name": "SubjectDomainName", "source": "UserData/LogFileCleared/SubjectDomainName", "meaning": "Domain or computer name of the account recorded as clearing the log." },
+      { "name": "SubjectUserName", "source": "UserData/LogFileCleared/SubjectUserName", "meaning": "Account name recorded as clearing the log." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Learn: Event 1102 audit log cleared", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-1102" }
+    ],
+    "hypothesis": "Review a Windows Security event 1102 on the exact watched fixture host when the recorded account and domain do not match the approved synthetic maintenance identity.",
+    "limitations": [
+      "Event 1102 covers the Windows Security audit log only. This case does not evaluate other logs, deletions or the full MITRE behavior chain.",
+      "The maintenance identity is a fixture condition. Investigate real Security audit log clearing and corroborate any maintenance claim independently."
+    ],
+    "rule": {
+      "match": { "EventID": "1102", "Computer": "pad-fixture-audit.example.test" },
+      "exclude": { "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+    },
+    "fixtures": [
+      {
+        "id": "positive",
+        "expected": "match",
+        "row": { "EventID": "1102", "Computer": "pad-fixture-audit.example.test", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      },
+      {
+        "id": "benign",
+        "expected": "no-match",
+        "row": { "EventID": "1102", "Computer": "pad-fixture-audit.example.test", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-maintenance" }
+      },
+      {
+        "id": "missing-telemetry",
+        "expected": "insufficient-telemetry",
+        "row": { "EventID": "1102", "Computer": "pad-fixture-audit.example.test", "SubjectDomainName": "PADFIXTURE" }
+      },
+      {
+        "id": "scope-boundary",
+        "expected": "no-match",
+        "row": { "EventID": "1102", "Computer": "pad-fixture-audit-neighbor.example.test", "SubjectDomainName": "PADFIXTURE", "SubjectUserName": "fixture-unlisted" }
+      }
+    ]
+  },
+  {
+    "id": "PAD-REF-005",
+    "version": "1.0.0",
+    "category": "endpoint",
+    "title": "Sysmon registry value change in the watched scope",
+    "techniqueId": "T1547.001",
+    "strategyId": "DET0365",
+    "analyticId": "AN1032",
+    "logSource": "WinEventLog:Sysmon",
+    "channel": "EventCode=13, 14",
+    "table": "WindowsSysmon13",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Event identifier. Sysmon event 13 records a registry value set." },
+      { "name": "TargetObject", "source": "EventData/TargetObject", "meaning": "Registry object recorded by Sysmon. Fixtures substitute a synthetic label for an analyst-selected startup-related object." },
+      { "name": "User", "source": "EventData/User", "meaning": "User recorded with the registry event. Fixtures use a qualified synthetic identity string." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Learn: Sysmon registry events", "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon" },
+      { "title": "Microsoft Security Intelligence: Sysmon 13.30 event schema", "url": "https://github.com/microsoft/MSTIC-Sysmon/blob/ad23e3703bd4fbe3d84bc32a46310fa2ae60f996/windows/schemas/sysmonv13.30_4.81.xml" }
+    ],
+    "hypothesis": "Review a Sysmon event 13 for the exact synthetic watched-object label when the recorded user does not match the approved synthetic maintenance identity.",
+    "limitations": [
+      "The watched label is a synthetic stand-in for an analyst-selected object. Real telemetry requires an explicit inventory and verified field normalization.",
+      "This case covers value changes only. Event 14 renames, startup folder activity and persistence require separate evidence."
+    ],
+    "rule": {
+      "match": { "EventID": "13", "TargetObject": "pad-fixture-watched-object" },
+      "exclude": { "User": "PADFIXTURE\\fixture-maintenance" }
+    },
+    "fixtures": [
+      {
+        "id": "positive",
+        "expected": "match",
+        "row": { "EventID": "13", "TargetObject": "pad-fixture-watched-object", "User": "PADFIXTURE\\fixture-unlisted" }
+      },
+      {
+        "id": "benign",
+        "expected": "no-match",
+        "row": { "EventID": "13", "TargetObject": "pad-fixture-watched-object", "User": "PADFIXTURE\\fixture-maintenance" }
+      },
+      {
+        "id": "missing-telemetry",
+        "expected": "insufficient-telemetry",
+        "row": { "EventID": "13", "User": "PADFIXTURE\\fixture-unlisted" }
+      },
+      {
+        "id": "scope-boundary",
+        "expected": "no-match",
+        "row": { "EventID": "13", "TargetObject": "pad-fixture-watched-object-neighbor", "User": "PADFIXTURE\\fixture-unlisted" }
+      }
+    ]
+  }
+]
