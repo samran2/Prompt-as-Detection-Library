@@ -20,6 +20,11 @@ an unvalidated draft unless its record explicitly shows stronger evidence.
    download it. Review any generated logic and test it only with controlled,
    synthetic positive and benign cases before promotion.
 
+In Guided mode, **Review draft** opens the review and copy controls using your
+current choices. In the profile editor, **Save and apply profile** opens the
+draft for that profile's target. **Save profile** keeps the profile for later.
+Earlier drafts remain available in the workspace.
+
 ## Understand the workbench
 
 | Area | Purpose |

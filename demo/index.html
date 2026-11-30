@@ -124,7 +124,7 @@
             <section id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt">
               <div class="composer-heading"><label for="composer-mode">Prompt creation<select id="composer-mode"><option value="guided">Guided</option><option value="quick">Quick</option></select></label></div>
               <p id="environment-status" class="action-status" role="status" aria-live="polite"></p>
-              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next">Next step</button></div></div>
+              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next">Next step</button><button id="guide-review" class="text-button">Review draft</button></div></div>
               <div id="guide-task">
               <div class="configuration"><label>Mode<select id="mode"><option value="detect">Detect</option><option value="hunt">Hunt</option><option value="triage">Triage</option><option value="validate">Validate</option></select></label><label>Output target<select id="target"></select></label></div>
               </div>
@@ -243,6 +243,8 @@
       <p id="reference-pilot-requirements"></p>
       <button id="reference-pilot-confirm-all">Confirm this table and all listed fields</button>
       <p id="reference-pilot-readiness" class="pilot-readiness" role="status"></p>
+      <div class="actions pilot-copy-actions"><button id="reference-pilot-copy" class="primary">Copy draft prompt</button></div>
+      <p id="reference-pilot-copy-status" class="action-status" role="status"></p>
       <details id="reference-pilot-field-options">
         <summary>Review table and field availability</summary>
         <div id="reference-pilot-fields" class="pilot-fields"></div>
@@ -257,8 +259,6 @@
       <h3 id="reference-pilot-draft-title">Draft prompt</h3>
       <label for="reference-pilot-draft" class="sr-only">Reference pilot draft prompt</label>
       <textarea id="reference-pilot-draft" rows="7" readonly spellcheck="false"></textarea>
-      <div class="actions"><button id="reference-pilot-copy" class="primary">Copy draft prompt</button></div>
-      <p id="reference-pilot-copy-status" class="action-status" role="status"></p>
     </section>
   </dialog>
   <dialog id="guide-dialog" aria-labelledby="guide-title" aria-describedby="guide-intro">
@@ -290,7 +290,7 @@
     <section><h3>Collections</h3><label for="collection-name">New collection name</label><input id="collection-name" maxlength="120"><button id="collection-create">Create collection</button><label for="collection-select">Collection</label><select id="collection-select"></select><button id="collection-add">Add selected technique</button><ul id="collection-items"></ul></section>
   </dialog>
   <dialog id="environment-dialog" aria-labelledby="environment-dialog-title">
-    <h2 id="environment-dialog-title">Environment profile</h2><p>Enter only information you have confirmed. Leave anything unknown empty. Saving a profile does not replace a prompt.</p>
+    <h2 id="environment-dialog-title">Environment profile</h2><p>Leave unknown information empty. Apply the profile to open a prompt using these details.</p>
     <label for="environment-name">Profile name</label><input id="environment-name" maxlength="120" required autocomplete="off">
     <label for="environment-target">Profile output target</label><select id="environment-target"></select>
     <label for="environment-system">Operating environment</label><textarea id="environment-system" maxlength="4000" rows="2" placeholder="For example: Windows endpoints in a synthetic training environment"></textarea>
@@ -298,7 +298,7 @@
     <label for="environment-tables">Tables or log types</label><textarea id="environment-tables" maxlength="4000" rows="2" placeholder="Exact table, index, source type or log type names"></textarea>
     <label for="environment-fieldMappings">Field mappings</label><textarea id="environment-fieldMappings" maxlength="4000" rows="3" placeholder="One mapping per line: meaning = actual field name"></textarea>
     <label for="environment-limitations">Known gaps and limitations</label><textarea id="environment-limitations" maxlength="4000" rows="2" placeholder="Missing sources, retention limits, product version or schema caveats"></textarea>
-    <p id="environment-error" role="alert" tabindex="-1"></p><div class="actions"><button id="environment-save" class="primary">Save profile</button><button id="environment-cancel">Cancel</button></div>
+    <p id="environment-error" role="alert" tabindex="-1"></p><div class="actions"><button id="environment-save-apply" class="primary">Save and apply profile</button><button id="environment-save">Save profile</button><button id="environment-cancel">Cancel</button></div>
   </dialog>
   <dialog id="environment-preview-dialog" aria-labelledby="environment-preview-title"><h2 id="environment-preview-title">Review environment profile</h2><p>Import creates a separate profile. It does not apply it or overwrite existing work.</p><pre id="environment-preview-text" class="environment-summary"></pre><div class="actions"><button id="environment-import-confirm">Import as new profile</button><button id="environment-import-cancel">Cancel import</button></div></dialog>
   <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">About the library</h2><button id="about-close" aria-label="Close about dialog">×</button></div><p>An independently rebuilt prompt library covering 918 active Enterprise, Mobile, and ICS/OT records in MITRE ATT&amp;CK 19.2, plus 197 AI techniques and subtechniques in MITRE ATLAS 2026.08. ATT&amp;CK excludes revoked and deprecated records; ATLAS includes every technique record present in its pinned release.</p><p>The original v0.2.0 application source remains unavailable. This workbench is an independent implementation. Every prompt is an unvalidated draft unless its record explicitly displays stronger review evidence; no model is called and no detection is certified or executed. ATLAS source threat maturity is not evidence of prompt validation.</p><p>Search, composition, comparison, edits, and downloads run in your browser. Context and drafts stay in memory by default. Export a workspace file to keep them, or explicitly enable unencrypted local autosave. Delete saved workspaces from Workspaces. Use Settings to change display choices, or clear this site's data in your browser to remove all local preferences; downloaded files remain yours to manage. Search, filters, mode, target, selection, comparison and appearance are represented in or restored from the page URL; appearance is also remembered locally when storage is available. Workspace names, drafts, collections, context and module visibility are never added to shared links. The app sends no analyst context. A hosting provider receives ordinary page requests. Source links open only when selected.</p><p>Filtered JSONL includes all matching records across pages as freshly generated templates. Research JSON adds source relationships and explicit validation state. Use Download .txt to save the current editor text, including your edits.</p><p class="fine-print">MITRE ATT&amp;CK is a trademark of The MITRE Corporation. This independent workbench is not endorsed by MITRE. <a href="./THIRD_PARTY_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATT&amp;CK and project licenses</a> · <a href="./ATLAS_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATLAS Apache-2.0 notice and license</a>.</p></dialog>

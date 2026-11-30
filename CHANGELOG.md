@@ -9,6 +9,8 @@ conversations are not independent release evidence.
 
 - Refined the Workbench and Research tools with higher-contrast neutral
   surfaces, a clearer type hierarchy and a shared sources and actions bar.
+- Added direct review from any guided step and one-action profile save and
+  application. The reference copy action is beside the readiness status.
 - Added an offline telemetry-first reference pilot for ATT&CK T1136.001. The
   Workbench separates field-level profile readiness from published synthetic
   results and provides either a bounded draft or a clarification request.

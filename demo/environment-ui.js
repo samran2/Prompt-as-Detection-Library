@@ -77,10 +77,15 @@
       $('guide-step-description').textContent = STEPS[guideStep - 1][1];
       GROUPS.forEach((id, index) => { $(id).hidden = composer === 'guided' && guideStep !== index + 1; });
       $('guide-previous').disabled = guideStep === 1; $('guide-next').disabled = guideStep === 4;
+      $('guide-review').hidden = guideStep === 4;
     }
     function moveStep(delta) {
       guideStep = Math.max(1, Math.min(4, guideStep + delta)); refresh(); changed();
       $('guide-step-title').focus();
+    }
+    function reviewDraft() {
+      if (composer === 'guided') moveStep(4 - guideStep);
+      else $('prompt').focus();
     }
     function beginEdit(kind) {
       if ((kind === 'new' || kind === 'copy') && profiles.length >= MAX_PROFILES) { status('Profile limit reached. Export or remove a saved profile before adding another.'); return; }
@@ -98,7 +103,7 @@
       FIELDS.forEach(key => { $('environment-' + key).value = candidate[key]; });
       $('environment-dialog').showModal(); $('environment-name').focus();
     }
-    function saveEdit() {
+    function saveEdit(apply) {
       if (!edit) return;
       try {
         const candidate = { ...edit.candidate };
@@ -108,6 +113,7 @@
         if (next.length > MAX_PROFILES) throw new Error('Profile limit');
         profiles = next; selectedId = validated.id; generation++;
         cancelEdit(); refresh(); status('Profile saved in this workspace. Use selected profile to apply it; existing drafts are unchanged.'); changed();
+        if (apply) void applySelected(true);
       } catch {
         $('environment-error').textContent = 'Profile not saved. Use a name of 1–120 characters, a supported target, and at most 4,000 characters per information field. Existing data is unchanged.';
         $('environment-error').focus();
@@ -119,7 +125,7 @@
       invalidate(); profiles = profiles.filter(item => item.id !== profile.id); selectedId = '';
       refresh(); $('environment-select').focus(); status('Saved profile removed. Applied snapshots and existing drafts were kept.'); changed();
     }
-    async function applySelected() {
+    async function applySelected(review = false) {
       const candidate = copy(selected()), token = ++generation;
       applying = true; refresh();
       let previous = null, committed = false;
@@ -132,6 +138,7 @@
         await onApply(copy(candidate), hash, () => token === generation);
         if (token !== generation) return;
         applying = false; refresh(); status(candidate ? 'Profile applied to this prompt. Previous drafts are preserved.' : 'Working without a profile. Previous drafts are preserved.'); changed();
+        if (review) reviewDraft();
       } catch {
         if (token !== generation) return;
         if (committed) activeEnvironment = previous;
@@ -192,13 +199,15 @@
     $('composer-mode').addEventListener('change', () => { composer = $('composer-mode').value === 'quick' ? 'quick' : 'guided'; refresh(); changed(); });
     $('guide-previous').addEventListener('click', () => moveStep(-1));
     $('guide-next').addEventListener('click', () => moveStep(1));
+    $('guide-review').addEventListener('click', reviewDraft);
     $('environment-select').addEventListener('change', () => { generation++; applying = false; selectedId = $('environment-select').value; refresh(); });
     for (const kind of ['new', 'edit', 'copy']) $('environment-' + kind).addEventListener('click', () => beginEdit(kind));
-    $('environment-save').addEventListener('click', saveEdit);
+    $('environment-save').addEventListener('click', () => saveEdit(false));
+    $('environment-save-apply').addEventListener('click', () => saveEdit(true));
     $('environment-cancel').addEventListener('click', cancelEdit);
     $('environment-dialog').addEventListener('cancel', event => { event.preventDefault(); cancelEdit(); });
     $('environment-delete').addEventListener('click', removeSelected);
-    $('environment-apply').addEventListener('click', applySelected);
+    $('environment-apply').addEventListener('click', () => applySelected());
     $('environment-export').addEventListener('click', exportSelected);
     $('environment-import').addEventListener('change', importProfile);
     $('environment-import-confirm').addEventListener('click', confirmImport);
