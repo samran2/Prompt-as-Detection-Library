@@ -17,6 +17,22 @@ test('static build copies exactly the public allowlist', t => {
   build(root);
   assert.deepEqual(fs.readdirSync(path.join(root, 'dist')).sort(), [...PUBLIC_FILES].sort());
 });
+test('AI configuration allows only a public HTTPS origin and leaves other pages offline', t => {
+  const root = fixture(t);
+  const html = '<meta content="connect-src \'none\';"><dialog id="ai-pilot-dialog" data-origin=""></dialog>';
+  fs.writeFileSync(path.join(root, 'demo', 'index.html'), html);
+  fs.writeFileSync(path.join(root, 'demo', 'research.html'), html);
+  for (const bad of ['https://account:secret@worker.example.test', 'https://worker.example.test/path',
+    'https://worker.example.test?token=synthetic', 'http://worker.example.test', 'https://worker.example.test\n']) {
+    assert.throws(() => build(root, bad), error => /Expected a public HTTPS origin/.test(error.message) && !error.message.includes(bad));
+  }
+  assert.equal(fs.existsSync(path.join(root, 'dist')), false);
+  build(root, 'https://worker.example.test');
+  const workbench = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
+  assert.match(workbench, /connect-src https:\/\/worker\.example\.test;/);
+  assert.match(workbench, /data-origin="https:\/\/worker\.example\.test"/);
+  assert.equal(fs.readFileSync(path.join(root, 'dist', 'research.html'), 'utf8'), html);
+});
 test('unreviewed files in the public directory fail closed', t => {
   const root = fixture(t);
   fs.writeFileSync(path.join(root, 'demo', '.env.example'), 'synthetic');

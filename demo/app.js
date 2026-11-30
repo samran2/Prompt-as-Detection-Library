@@ -597,6 +597,10 @@
     getSelectedId: () => $('environment-select').value || state.environment?.id || '',
     getSelectedTechniqueId: () => state.selected?.id || '',
   });
+  globalThis.PAD_AI_PILOT_UI?.create({
+    document, getRecord: id => recordIndex.get(id), compose: core.composePrompt,
+    openTechnique: id => { navigate(id); activateTab($('tab-source'), true); },
+  });
   filter(true);
   applyTheme(initialTheme);
   $('app-status').hidden = true;

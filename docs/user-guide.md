@@ -2,7 +2,9 @@
 
 Prompt-as-Detection is a local-first research workbench for turning pinned MITRE
 ATT&CK and ATLAS context into reviewable text prompts. It does not run detections,
-query a security product or send your text to a model. Every generated prompt is
+query a security product or send your text to a model. The optional Detection
+assistant can rank public examples when a Cloudflare Worker is configured.
+Every generated prompt is
 an unvalidated draft unless its record explicitly shows stronger evidence.
 
 ## Start in four steps
@@ -46,6 +48,17 @@ the overview, telemetry, linked references, external sources, or review checklis
 ATLAS does not inherit unsupported ATT&CK, CAR or Attack Flow relationships.
 Missing mappings stay missing. D3FEND relationships are defensive research
 context, not proof of effectiveness or product compatibility.
+
+## Try the Detection assistant
+
+Choose a public Enterprise, ICS/OT, or ATLAS example. A connected build sends
+only its example ID after you select **Rank techniques**. The browser resolves
+the returned IDs against the pinned catalog. Open the technique's Evidence tab
+or copy a clarification prompt for the sample's missing telemetry.
+
+An offline build and an unavailable Worker use a clearly labeled local example.
+The assistant leaves your saved profiles, workspaces and active draft in the
+browser. [Workers Free pilot](workers-ai-pilot.md)
 
 ## Focus the desk with Settings
 

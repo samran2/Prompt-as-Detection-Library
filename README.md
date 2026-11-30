@@ -28,8 +28,9 @@ Technique browsing, Navigator exports, CAR analytics, Attack Flow authoring, man
 assessments and offline lab evidence exchange. [Guide](docs/research-tools.md).
 
 Search the pinned library, adapt a prompt and download it directly in your browser.
-No installation, account or API key needed. Prompts remain unvalidated drafts;
-the demo does not run a model or execute detection rules.
+No installation, account or API key needed for the workbench. Prompt composition
+runs locally. The optional [Detection assistant pilot](docs/workers-ai-pilot.md)
+can rank three public examples when a Workers Free endpoint is configured.
 
 [![Repository CI](https://github.com/samran2/Prompt-as-Detection-Library/actions/workflows/ci.yml/badge.svg)](https://github.com/samran2/Prompt-as-Detection-Library/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/samran2/Prompt-as-Detection-Library/actions/workflows/codeql.yml/badge.svg)](https://github.com/samran2/Prompt-as-Detection-Library/actions/workflows/codeql.yml)
@@ -130,8 +131,8 @@ text; filtered JSONL exports fresh templates without editor changes. Workspace
 files deliberately include analyst context: inspect them before sharing.
 
 Prompts are **unvalidated drafts**. Output targets describe the requested format;
-they are not verified integrations. The browser and library CLI make no model
-calls and execute no detection queries. The separate comparison tool has an
+they are not verified integrations. Prompt composition and the library CLI
+operate locally. The separate comparison tool has an
 explicit, budgeted API-run command; no paid model runs are part of this update.
 Source coverage and passing checks do not establish detection effectiveness.
 

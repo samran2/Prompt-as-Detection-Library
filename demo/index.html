@@ -35,6 +35,8 @@
   <script defer src="./reference-pilot-expansion.js"></script>
   <script defer src="./reference-profile-fit.js"></script>
   <script defer src="./reference-pilot-ui.js"></script>
+  <script defer src="./ai-pilot-cases.js"></script>
+  <script defer src="./ai-pilot-ui.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -77,10 +79,10 @@
       <details class="snapshot-details"><summary>Sources and scope</summary><div class="library-notice" aria-label="Library snapshot">
         <div class="snapshot-primary"><span class="snapshot-label">Active coverage</span><strong id="library-count">Loading active library…</strong><span>Every record is a draft unless review evidence says otherwise.</span></div>
         <div class="snapshot-meta"><span class="snapshot-label">Pinned sources</span><strong id="source-versions">ATT&amp;CK 19.2 · ATLAS</strong><span>Enterprise · Mobile · ICS/OT · AI</span></div>
-        <div class="snapshot-meta"><span class="snapshot-label">Privacy boundary</span><strong>Runs in this browser</strong><span>No account · no telemetry</span></div>
+        <div class="snapshot-meta"><span class="snapshot-label">Privacy boundary</span><strong>Workspace stays in this browser</strong><span>No account needed</span></div>
         <p id="coverage-summary"></p>
       </div></details>
-      <div class="desk-toolbar"><button id="mobile-open" class="text-button">Browse techniques</button><button id="reference-pilot-open" class="text-button" aria-haspopup="dialog" hidden>Reference pilot</button><button id="compare-open" class="text-button">Compare <span id="compare-count" class="tab-count">0</span></button></div>
+      <div class="desk-toolbar"><button id="mobile-open" class="text-button">Browse techniques</button><button id="ai-pilot-open" class="text-button" aria-haspopup="dialog" hidden>Detection assistant</button><button id="reference-pilot-open" class="text-button" aria-haspopup="dialog" hidden>Reference pilot</button><button id="compare-open" class="text-button">Compare <span id="compare-count" class="tab-count">0</span></button></div>
       </div>
       <div class="workspace" id="desk" data-mobile-view="list">
         <section class="catalog" id="technique-catalog" aria-labelledby="library-heading">
@@ -131,7 +133,7 @@
               <div id="guide-result">
               <div class="actions draft-actions"><button id="copy" class="primary">Copy prompt <span aria-hidden="true">⧉</span></button><details class="export-menu"><summary>Export &amp; share</summary><div><button id="download">Download .txt <span aria-hidden="true">↓</span></button><button id="export-research">Export research JSON <span aria-hidden="true">↓</span></button><button id="share-view">Copy view link <span aria-hidden="true">⌁</span></button></div></details><a class="text-button quick-environment-link" href="#guide-environment">Environment settings <span aria-hidden="true">↓</span></a></div>
               <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
-              <p id="draft-warning" class="draft-warning"><span aria-hidden="true">ⓘ</span> Unvalidated draft · no model calls, rule execution, or verified detection coverage.</p>
+              <p id="draft-warning" class="draft-warning"><span aria-hidden="true">ⓘ</span> Unvalidated draft · composed locally. Review the result before use.</p>
               <div id="draft-versions" hidden><label for="draft-select">Saved draft versions</label><select id="draft-select"></select></div>
               <p id="guide-summary" class="environment-summary"></p>
               <div class="prompt-box"><div class="prompt-toolbar"><label for="prompt">EDITABLE TEXT PROMPT</label><span id="draft-state">Draft template</span></div><textarea id="prompt" rows="15" spellcheck="false" aria-describedby="draft-warning"></textarea><div class="prompt-meta"><span id="character-count"></span><button id="reset-prompt" class="text-button">Reset template</button></div></div>
@@ -235,6 +237,31 @@
     <p id="settings-status" class="action-status" role="status" aria-live="polite"></p>
     <div class="actions settings-actions"><button id="settings-show-all">Show all modules</button><button id="settings-done" class="primary">Done</button></div>
   </dialog>
+  <dialog id="ai-pilot-dialog" data-origin="" aria-labelledby="ai-pilot-title" aria-describedby="ai-pilot-privacy">
+    <div class="dialog-heading"><h2 id="ai-pilot-title">Detection assistant</h2><button id="ai-pilot-close" aria-label="Close detection assistant">×</button></div>
+    <p id="ai-pilot-privacy"></p>
+    <label for="ai-pilot-case">Try a public example</label>
+    <select id="ai-pilot-case"></select>
+    <p id="ai-pilot-query"></p>
+    <button id="ai-pilot-run" class="primary">Show local example</button>
+    <p id="ai-pilot-status" role="status"></p>
+    <section id="ai-pilot-result" aria-labelledby="ai-pilot-result-title" hidden>
+      <h3 id="ai-pilot-result-title">Detection starting point</h3>
+      <label for="ai-pilot-technique">Suggested technique</label>
+      <select id="ai-pilot-technique"></select>
+      <p id="ai-pilot-explanation"></p>
+      <dl class="pilot-results"><dt>Target</dt><dd id="ai-pilot-output-target"></dd><dt>Telemetry to confirm</dt><dd id="ai-pilot-telemetry"></dd></dl>
+      <div class="actions">
+        <button id="ai-pilot-copy" class="primary">Copy clarification prompt</button>
+        <button id="ai-pilot-evidence">Open technique evidence</button>
+      </div>
+      <details id="ai-pilot-prompt">
+        <summary>View clarification prompt</summary>
+        <label for="ai-pilot-draft" class="sr-only">Clarification prompt draft</label>
+        <textarea id="ai-pilot-draft" rows="8" readonly></textarea>
+      </details>
+    </section>
+  </dialog>
   <dialog id="reference-pilot-dialog" aria-labelledby="reference-pilot-title" aria-describedby="reference-pilot-description">
     <div class="dialog-heading"><div><p class="pilot-kicker" id="reference-pilot-id"></p><h2 id="reference-pilot-title" tabindex="-1" autofocus>Reference pilot</h2></div><button id="reference-pilot-close" aria-label="Close reference pilot">×</button></div>
     <p id="reference-pilot-description">Check your telemetry, inspect the published evidence and copy a draft for this case.</p>
@@ -319,7 +346,7 @@
     <p id="environment-error" role="alert" tabindex="-1"></p><div class="actions"><button id="environment-save-apply" class="primary">Save and apply profile</button><button id="environment-save">Save profile</button><button id="environment-cancel">Cancel</button></div>
   </dialog>
   <dialog id="environment-preview-dialog" aria-labelledby="environment-preview-title"><h2 id="environment-preview-title">Review environment profile</h2><p>Import creates a separate profile. It does not apply it or overwrite existing work.</p><pre id="environment-preview-text" class="environment-summary"></pre><div class="actions"><button id="environment-import-confirm">Import as new profile</button><button id="environment-import-cancel">Cancel import</button></div></dialog>
-  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">About the library</h2><button id="about-close" aria-label="Close about dialog">×</button></div><p>An independently rebuilt prompt library covering 918 active Enterprise, Mobile, and ICS/OT records in MITRE ATT&amp;CK 19.2, plus 197 AI techniques and subtechniques in MITRE ATLAS 2026.08. ATT&amp;CK excludes revoked and deprecated records; ATLAS includes every technique record present in its pinned release.</p><p>The original v0.2.0 application source remains unavailable. This workbench is an independent implementation. Every prompt is an unvalidated draft unless its record explicitly displays stronger review evidence; no model is called and no detection is certified or executed. ATLAS source threat maturity is not evidence of prompt validation.</p><p>Search, composition, comparison, edits, and downloads run in your browser. Context and drafts stay in memory by default. Export a workspace file to keep them, or explicitly enable unencrypted local autosave. Delete saved workspaces from Workspaces. Use Settings to change display choices, or clear this site's data in your browser to remove all local preferences; downloaded files remain yours to manage. Search, filters, mode, target, selection, comparison and appearance are represented in or restored from the page URL; appearance is also remembered locally when storage is available. Workspace names, drafts, collections, context and module visibility are never added to shared links. The app sends no analyst context. A hosting provider receives ordinary page requests. Source links open only when selected.</p><p>Filtered JSONL includes all matching records across pages as freshly generated templates. Research JSON adds source relationships and explicit validation state. Use Download .txt to save the current editor text, including your edits.</p><p class="fine-print">MITRE ATT&amp;CK is a trademark of The MITRE Corporation. This independent workbench is not endorsed by MITRE. <a href="./THIRD_PARTY_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATT&amp;CK and project licenses</a> · <a href="./ATLAS_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATLAS Apache-2.0 notice and license</a>.</p></dialog>
+  <dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">About the library</h2><button id="about-close" aria-label="Close about dialog">×</button></div><p>An independently rebuilt prompt library covering 918 active Enterprise, Mobile, and ICS/OT records in MITRE ATT&amp;CK 19.2, plus 197 AI techniques and subtechniques in MITRE ATLAS 2026.08. ATT&amp;CK excludes revoked and deprecated records; ATLAS includes every technique record present in its pinned release.</p><p>The original v0.2.0 application source remains unavailable. This workbench is an independent implementation. Every prompt is an unvalidated draft unless its record explicitly displays stronger review evidence; prompt composition runs locally. The optional Detection assistant can rank public examples through Cloudflare. No detection is certified or executed. ATLAS source threat maturity is not evidence of prompt validation.</p><p>Search, composition, comparison, edits, and downloads run in your browser. Context and drafts stay in memory by default. Export a workspace file to keep them, or explicitly enable unencrypted local autosave. Delete saved workspaces from Workspaces. Use Settings to change display choices, or clear this site's data in your browser to remove all local preferences; downloaded files remain yours to manage. Search, filters, mode, target, selection, comparison and appearance are represented in or restored from the page URL; appearance is also remembered locally when storage is available. Workspace names, drafts, collections, context and module visibility are never added to shared links. The app sends no analyst context. A hosting provider receives ordinary page requests. Source links open only when selected.</p><p>Filtered JSONL includes all matching records across pages as freshly generated templates. Research JSON adds source relationships and explicit validation state. Use Download .txt to save the current editor text, including your edits.</p><p class="fine-print">MITRE ATT&amp;CK is a trademark of The MITRE Corporation. This independent workbench is not endorsed by MITRE. <a href="./THIRD_PARTY_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATT&amp;CK and project licenses</a> · <a href="./ATLAS_LICENSE.txt" target="_blank" rel="noopener noreferrer">ATLAS Apache-2.0 notice and license</a>.</p></dialog>
   <noscript><p class="noscript">Enable JavaScript to search and compose prompts. No account or network API is required.</p></noscript>
 </body>
 </html>
