@@ -7,6 +7,8 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added local detection-goal search in the assistant, with English and Finnish
+  phrases, exact technique IDs, and editable output settings.
 - Added an optional Detection assistant with public Enterprise, ICS/OT and ATLAS
   examples. A Workers Free deployment can rank examples, and the default build
   demonstrates the workflow offline.
