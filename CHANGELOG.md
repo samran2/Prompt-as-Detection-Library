@@ -7,8 +7,12 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
-- Refined the Workbench and Research tools with higher-contrast neutral
-  surfaces, a clearer type hierarchy and a shared sources and actions bar.
+- Refined the Workbench with warm neutral surfaces and clearer visual hierarchy.
+  Quick composition places the draft and **Copy prompt** before optional
+  environment settings.
+- Added an ATT&CK technique matrix with domain and tactic filters. Technique
+  links open Evidence directly, with section links for telemetry, references,
+  external sources and the review checklist.
 - Added direct review from any guided step and one-action profile save and
   application. The reference copy action is beside the readiness status.
 - Added an offline telemetry-first reference pilot for ATT&CK T1136.001. The

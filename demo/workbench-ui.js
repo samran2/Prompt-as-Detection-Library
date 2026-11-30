@@ -37,10 +37,6 @@
     $('settings-done').addEventListener('click', () => $('settings-dialog').close());
 
     $('comparison-dialog').append($('panel-compare'));
-    $('panel-source').append($('panel-map'));
-    const review = document.createElement('details');
-    const summary = document.createElement('summary'); summary.textContent = 'Review checklist and limitations';
-    review.append(summary, $('panel-review')); $('panel-source').append(review);
 
     function openSettings(returnTo = document.activeElement) { open('settings-dialog', returnTo, 'settings-title'); }
     function openGuide(returnTo = document.activeElement) { open('guide-dialog', returnTo, 'guide-title'); }

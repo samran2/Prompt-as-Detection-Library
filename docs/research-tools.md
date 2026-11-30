@@ -9,7 +9,7 @@ additional research catalogs. It uses the existing design tokens and themes.
 
 | Tool | What works | Important limit |
 | --- | --- | --- |
-| [Navigator](navigator.md) | Enterprise/Mobile/ICS tactic coverage and layer JSON | Generated availability, not tested detection coverage |
+| [ATT&CK matrix and Navigator](navigator.md) | Browse Enterprise, Mobile and ICS/OT tactics, open technique evidence, and export layer JSON | Counts describe available drafts. Validation is tracked separately. |
 | [CAR](car.md) | 102 pinned analytics; hypothesis, pseudocode and source telemetry | 117 exact active Enterprise IDs, no inherited mappings |
 | [Attack Flow](attack-flow.md) | Reorder/remove 2–20 steps and export a STIX hypothesis | Linear ATT&CK flows, not the entire upstream editor |
 | [Robustness](robustness.md) | Manual evidence-backed assessment of one observable | User-assessed, not certification or aggregate analytic scoring |
@@ -18,8 +18,9 @@ additional research catalogs. It uses the existing design tokens and themes.
 
 ## A research session
 
-1. Select a domain and download its Navigator layer. Open that file in a
-   compatible Navigator installation when desired; this app never uploads it.
+1. Select a domain and browse the tactic columns or filter to a single tactic.
+   Open a technique to view its evidence. You can also download the full domain
+   as a layer for a compatible Navigator installation.
 2. Look up a technique in CAR and read the pinned hypothesis and provenance.
    An empty result is a source gap, not a reason to infer a mapping.
 3. Search and add technique steps to a hypothetical Attack Flow. Give it a title,

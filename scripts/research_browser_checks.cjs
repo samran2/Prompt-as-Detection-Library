@@ -23,6 +23,32 @@ module.exports = async function researchChecks({ page, base, check, output, scre
       assert.equal(layer.versions.layer, '4.5');
     }
   });
+  await check('ATT&CK matrix opens technique evidence directly and keeps section links shareable', async () => {
+    await page.locator('#coverage-domain').selectOption('Enterprise');
+    const matrix = page.locator('#coverage-matrix');
+    assert.match(await matrix.locator('h3').first().textContent(), /Reconnaissance/);
+    assert.equal(await matrix.evaluate(node => node.scrollWidth > node.clientWidth), true);
+    await matrix.locator('summary').first().click();
+    await matrix.locator('details ul').first().waitFor();
+    await page.locator('#coverage-tactic').selectOption('persistence');
+    assert.deepEqual(await matrix.locator('h3').allTextContents(), ['Persistence']);
+    const localAccount = matrix.getByRole('link', { name: 'T1136.001 Local Account', exact: true });
+    assert.equal(await localAccount.getAttribute('href'), './index.html?domain=Enterprise&technique=T1136.001#evidence-overview');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await localAccount.click();
+    await page.locator('#panel-source').waitFor();
+    assert.equal(await page.locator('#technique-id').textContent(), 'T1136.001');
+    await page.getByRole('navigation', { name: 'Evidence sections' }).getByRole('link', { name: 'Telemetry' }).click();
+    assert.equal(new URL(page.url()).hash, '#evidence-telemetry');
+    await page.reload();
+    await page.locator('#evidence-telemetry').waitFor();
+    await page.getByRole('tab', { name: 'Prompt' }).click();
+    assert.equal(new URL(page.url()).hash, '');
+    assert.equal(new URL(page.url()).searchParams.get('technique'), 'T1136.001');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(new URL('research.html', base).href);
+    await page.locator('#research-content').waitFor();
+  });
   await check('CAR exact mappings expose source hypotheses and honest unmapped ICS state', async () => {
     assert.match(await page.locator('#car-results').textContent(), /CAR-\d{4}/);
     await page.locator('#car-results details').first().locator('summary').click();

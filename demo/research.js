@@ -45,27 +45,62 @@
     return;
   }
 
-  function renderCoverage() {
-    const summary = PAD_NAVIGATOR.summarize(catalog, { domain: $('coverage-domain').value });
-    report('coverage-counts', `${summary.total} generated · ${summary.reviewed} reviewed · ${summary.labValidated} lab-validated`);
-    $('coverage-matrix').replaceChildren();
-    for (const tactic of summary.tactics) {
-      const card = make('div', undefined, 'coverage-tactic');
-      card.append(make('h3', tactic.name), make('p', `${tactic.total} generated prompts`));
-      const details = make('details'); details.append(make('summary', 'Technique IDs'));
-      // Populate only on demand: collapsed matrices do not need hundreds of links.
-      details.addEventListener('toggle', () => {
-        if (!details.open || details.childElementCount > 1) return;
-        const links = make('div');
-        for (const id of tactic.techniqueIds) {
-          const link = make('a', id); link.href = `./index.html?q=${encodeURIComponent(id)}`; links.append(link);
-        }
-        details.append(links);
-      });
-      card.append(details); $('coverage-matrix').append(card);
+  const recordsByDomainAndId = new Map(catalog.map(record => [`${record.domain}:${record.id}`, record]));
+  const MATRIX_PREVIEW_SIZE = 8;
+  let coverage;
+  function techniqueLinks(ids) {
+    const list = make('ul', undefined, 'matrix-techniques');
+    for (const id of ids) {
+      const record = recordsByDomainAndId.get(`${coverage.domain}:${id}`);
+      const item = make('li');
+      const link = make('a');
+      link.href = `./index.html?${new URLSearchParams({ domain: coverage.domain, technique: id })}#evidence-overview`;
+      link.append(make('span', id, 'matrix-technique-id'), make('strong', record.name, 'matrix-technique-name'));
+      if (record.kind === 'subtechnique') link.classList.add('matrix-subtechnique');
+      item.append(link);
+      list.append(item);
     }
+    return list;
+  }
+  function renderMatrix() {
+    const filter = $('coverage-tactic').value;
+    const tactics = coverage.tactics.filter(tactic => !filter || tactic.id === filter);
+    const matrix = $('coverage-matrix');
+    matrix.dataset.scope = filter ? 'single' : 'all';
+    matrix.replaceChildren(...tactics.map(tactic => {
+      const column = make('section', undefined, 'coverage-tactic');
+      const heading = make('h3', tactic.name);
+      heading.id = 'matrix-tactic-' + tactic.id;
+      column.setAttribute('aria-labelledby', heading.id);
+      const header = make('header');
+      header.append(heading, make('p', `${tactic.total} techniques`));
+      column.append(header);
+      const ids = tactic.techniqueIds;
+      if (!ids.length) column.append(make('p', 'No active techniques in this source snapshot.', 'matrix-empty'));
+      else if (filter || ids.length <= MATRIX_PREVIEW_SIZE) column.append(techniqueLinks(ids));
+      else {
+        column.append(techniqueLinks(ids.slice(0, MATRIX_PREVIEW_SIZE)));
+        const more = make('details');
+        more.append(make('summary', `Show ${ids.length - MATRIX_PREVIEW_SIZE} more`));
+        more.addEventListener('toggle', () => {
+          if (more.open && more.childElementCount === 1) more.append(techniqueLinks(ids.slice(MATRIX_PREVIEW_SIZE)));
+        });
+        column.append(more);
+      }
+      return column;
+    }));
+    matrix.scrollLeft = 0;
+    matrix.scrollTop = 0;
+  }
+  function renderCoverage() {
+    coverage = PAD_NAVIGATOR.summarize(catalog, { domain: $('coverage-domain').value });
+    report('coverage-counts', `${coverage.total} generated · ${coverage.reviewed} reviewed · ${coverage.labValidated} lab-validated`);
+    $('coverage-tactic').replaceChildren(...[['', 'All tactics'], ...coverage.tactics.map(item => [item.id, item.name])]
+      .map(([id, name]) => { const option = make('option', name); option.value = id; return option; }));
+    renderMatrix();
   }
   $('coverage-domain').addEventListener('change', renderCoverage);
+  $('coverage-tactic').addEventListener('change', renderMatrix);
   action('navigator-export', 'research-status', () => {
     const domain = $('coverage-domain').value;
     download(`navigator-${domain.toLowerCase()}-19.2.json`, PAD_NAVIGATOR.createLayer(catalog, { domain }));

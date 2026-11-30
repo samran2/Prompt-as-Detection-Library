@@ -123,12 +123,20 @@
             </div>
             <section id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt">
               <div class="composer-heading"><label for="composer-mode">Prompt creation<select id="composer-mode"><option value="guided">Guided</option><option value="quick">Quick</option></select></label></div>
-              <p id="environment-status" class="action-status" role="status" aria-live="polite"></p>
-              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next">Next step</button><button id="guide-review" class="text-button">Review draft</button></div></div>
+              <div id="guide-nav" class="guide-nav"><div><h3 id="guide-step-title" tabindex="-1">1 of 4 · Choose your task</h3><p id="guide-step-description"></p></div><div class="guide-buttons"><button id="guide-previous">Previous step</button><button id="guide-next" class="primary">Next step</button><button id="guide-review" class="text-button">Review draft</button></div></div>
               <div id="guide-task">
               <div class="configuration"><label>Mode<select id="mode"><option value="detect">Detect</option><option value="hunt">Hunt</option><option value="triage">Triage</option><option value="validate">Validate</option></select></label><label>Output target<select id="target"></select></label></div>
               </div>
-              <section id="guide-environment" class="environment-panel" aria-labelledby="environment-heading">
+              <p id="environment-status" class="action-status" role="status" aria-live="polite"></p>
+              <div id="guide-result">
+              <div class="actions draft-actions"><button id="copy" class="primary">Copy prompt <span aria-hidden="true">⧉</span></button><details class="export-menu"><summary>Export &amp; share</summary><div><button id="download">Download .txt <span aria-hidden="true">↓</span></button><button id="export-research">Export research JSON <span aria-hidden="true">↓</span></button><button id="share-view">Copy view link <span aria-hidden="true">⌁</span></button></div></details><a class="text-button quick-environment-link" href="#guide-environment">Environment settings <span aria-hidden="true">↓</span></a></div>
+              <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+              <p id="draft-warning" class="draft-warning"><span aria-hidden="true">ⓘ</span> Unvalidated draft · no model calls, rule execution, or verified detection coverage.</p>
+              <div id="draft-versions" hidden><label for="draft-select">Saved draft versions</label><select id="draft-select"></select></div>
+              <p id="guide-summary" class="environment-summary"></p>
+              <div class="prompt-box"><div class="prompt-toolbar"><label for="prompt">EDITABLE TEXT PROMPT</label><span id="draft-state">Draft template</span></div><textarea id="prompt" rows="15" spellcheck="false" aria-describedby="draft-warning"></textarea><div class="prompt-meta"><span id="character-count"></span><button id="reset-prompt" class="text-button">Reset template</button></div></div>
+              </div>
+              <section id="guide-environment" class="environment-panel" aria-labelledby="environment-heading" tabindex="-1">
                 <h3 id="environment-heading">Your environment</h3><p>Save the facts you know. Empty fields remain unknown; source suggestions are not proof of collected logs.</p>
                 <label for="environment-select">Saved environment</label><select id="environment-select"><option value="">No profile</option></select>
                 <div class="actions profile-actions"><button id="environment-apply">Use selected profile</button><button id="environment-new">New profile</button><button id="environment-edit" disabled>Edit profile</button><button id="environment-copy" disabled>Duplicate profile</button><button id="environment-delete" disabled>Delete profile</button></div>
@@ -138,23 +146,6 @@
               <div id="guide-telemetry">
               <h3 class="guide-telemetry-title">Check the available information</h3><p id="environment-telemetry-summary" class="environment-summary"></p>
               <details class="context-box"><summary>Adapt to your environment <span>Optional context</span></summary><label for="context">Telemetry and schema notes</label><textarea id="context" rows="3" maxlength="4000" placeholder="Example: Windows process events are available. Confirm field names before proposing logic." aria-describedby="context-help"></textarea><p id="context-help">Describe the actual platform, collected logs and field names here. Platform filters only narrow the technique list. Use synthetic text, never secrets. Apply updates this prompt and future templates/JSONL exports; other drafts are unchanged. Export your workspace to keep your work, or explicitly enable local autosave.</p><button id="apply-context">Apply context to prompt</button></details>
-              </div>
-              <div id="guide-result">
-              <div id="draft-versions" hidden><label for="draft-select">Saved draft versions</label><select id="draft-select"></select></div>
-              <p id="guide-summary" class="environment-summary"></p>
-              <div class="prompt-box"><div class="prompt-toolbar"><label for="prompt">EDITABLE TEXT PROMPT</label><span id="draft-state">Draft template</span></div><textarea id="prompt" rows="15" spellcheck="false" aria-describedby="draft-warning"></textarea><div class="prompt-meta"><span id="character-count"></span><button id="reset-prompt" class="text-button">Reset template</button></div></div>
-              <p id="draft-warning" class="draft-warning"><span aria-hidden="true">ⓘ</span> Unvalidated draft · no model calls, rule execution, or verified detection coverage.</p>
-              <div class="actions"><button id="copy" class="primary">Copy prompt <span aria-hidden="true">⧉</span></button><details class="export-menu"><summary>Export &amp; share</summary><div><button id="download">Download .txt <span aria-hidden="true">↓</span></button><button id="export-research">Export research JSON <span aria-hidden="true">↓</span></button><button id="share-view">Copy view link <span aria-hidden="true">⌁</span></button></div></details></div>
-              <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
-              </div>
-            </section>
-            <section id="panel-map" class="info-panel" aria-labelledby="relationship-title" tabindex="0">
-              <p class="eyebrow">EVIDENCE BEFORE LOGIC</p><h3 id="relationship-title">Technique → telemetry → rule readiness</h3>
-              <p>Explore what the pinned source connects to this technique. The map does not assert that telemetry exists in your environment or that a native rule has been validated.</p>
-              <div id="relationship-figure" class="relationship-figure" role="figure" aria-labelledby="relationship-title" aria-describedby="relationship-caption">
-                <div id="relationship-visual" class="relationship-visual" aria-hidden="true"></div>
-                <div class="relationship-fallback"><h4>Accessible relationship outline</h4><ol id="relationship-text"></ol></div>
-                <p id="relationship-caption" class="fine-print">Source relationships are descriptive reference data. Native output remains a draft until its local schema, fixtures, reviewer evidence, and backend execution are recorded.</p>
               </div>
             </section>
             <section id="panel-defenses" class="info-panel defenses-panel" role="tabpanel" aria-labelledby="tab-defenses" tabindex="0" hidden>
@@ -176,16 +167,43 @@
                 <table id="comparison-table"><caption class="sr-only">Selected techniques compared by framework, source metadata and validation state</caption><thead><tr><th scope="col">Attribute</th><th id="compare-heading-a" scope="col">Slot one</th><th id="compare-heading-b" scope="col">Slot two</th></tr></thead><tbody id="comparison-body"></tbody></table>
               </div>
             </section>
-            <section id="panel-source" class="info-panel" role="tabpanel" aria-labelledby="tab-source" hidden>
-              <section class="car-context" aria-labelledby="car-heading"><h3 id="car-heading">CAR source analytics</h3><div id="desk-car-results"></div></section>
-              <p class="eyebrow">TRACEABLE CONTEXT</p><h3>Start with the evidence.</h3><p id="source-behavior" class="source-text"></p><a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer">Read technique on MITRE <span aria-hidden="true">↗</span></a><h4>Source-derived telemetry suggestions</h4><ul id="telemetry"></ul><h4>Local baseline guidance</h4><p id="false-positives"></p>
-              <div id="attack-source-context"><h4>Linked detection strategies and analytics</h4><div id="strategies"></div><h4>Documented procedure examples</h4><p id="procedure-count"></p><div id="procedure-examples"></div></div>
-              <div id="atlas-source-context" hidden><h4>ATLAS threat maturity</h4><p id="atlas-source-maturity"></p><h4>Linked case studies</h4><div id="atlas-case-studies"></div><h4>Linked mitigations</h4><div id="atlas-mitigations"></div></div>
-              <p class="fine-print">Descriptions and linked reference material come from the selected framework's pinned source. Prompt framing and local baseline guidance are independently written. Source text is displayed literally; linked live pages may have changed. Links open only when selected.</p>
-              <section class="research-source-section" aria-labelledby="desk-external-sources-title"><h3 id="desk-external-sources-title">External research sources</h3><div id="desk-external-sources"><p>External source links are unavailable. Reload a complete local build.</p></div><p class="fine-print"><a href="./RESEARCH_SOURCES_LICENSES.txt" target="_blank" rel="noopener noreferrer">Mapping source licenses and notices</a></p></section>
-            </section>
-            <section id="panel-review" class="info-panel" tabindex="0">
-              <p class="eyebrow">HUMAN REVIEW REQUIRED</p><h3>A starting point, not a verdict.</h3><p>This workbench composes text for the pinned ATT&amp;CK and ATLAS catalogs. Catalog coverage does not establish detection effectiveness. ATLAS source maturity describes known threats, not local rule validation.</p><ol class="review-list"><li><strong>Confirm the data.</strong><span>Check actual log sources, field names, timestamps, and collection gaps.</span></li><li><strong>Challenge the hypothesis.</strong><span>Use synthetic positive and negative cases. Account for normal administration.</span></li><li><strong>Test in isolation.</strong><span>Review generated code before any execution in a controlled environment.</span></li><li><strong>Document the result.</strong><span>Record evidence, limitations, reviewer, and test environment before promotion.</span></li></ol>
+            <section id="panel-source" class="info-panel evidence-panel" role="tabpanel" aria-labelledby="tab-source" hidden>
+              <nav class="evidence-nav" aria-label="Evidence sections">
+                <a href="#evidence-overview">Overview</a>
+                <a href="#evidence-telemetry">Telemetry</a>
+                <a href="#evidence-references">Linked references</a>
+                <a href="#desk-external-sources-title">External sources</a>
+                <a href="#evidence-review">Review checklist</a>
+              </nav>
+              <section class="evidence-section" aria-labelledby="evidence-overview">
+                <h3 id="evidence-overview" tabindex="-1">Technique overview</h3>
+                <p id="source-behavior" class="source-text"></p>
+                <a id="source-link" class="source-link" target="_blank" rel="noopener noreferrer">Read technique on MITRE <span aria-hidden="true">↗</span></a>
+                <p class="fine-print">Descriptions and reference material come from the selected framework's pinned source. Live source pages may have changed.</p>
+              </section>
+              <section class="evidence-section" aria-labelledby="evidence-telemetry">
+                <h3 id="evidence-telemetry" tabindex="-1">Telemetry</h3>
+                <h4>Source-listed signals</h4><ul id="telemetry"></ul>
+                <h4>Local baseline guidance</h4><p id="false-positives"></p>
+                <section id="panel-map" aria-labelledby="relationship-title" tabindex="0">
+                  <h4 id="relationship-title">From technique to rule readiness</h4>
+                  <div id="relationship-figure" class="relationship-figure" role="figure" aria-labelledby="relationship-title" aria-describedby="relationship-caption">
+                    <div id="relationship-visual" class="relationship-visual" aria-hidden="true"></div>
+                    <div class="relationship-fallback"><h5>Relationship outline</h5><ol id="relationship-text"></ol></div>
+                    <p id="relationship-caption" class="fine-print">Confirm your own collection and field mapping before relying on a rule. The source relationships describe what the catalog links to this technique.</p>
+                  </div>
+                </section>
+              </section>
+              <section class="evidence-section" aria-labelledby="evidence-references">
+                <h3 id="evidence-references" tabindex="-1">Linked references</h3>
+                <div id="attack-source-context"><h4>Linked detection strategies and analytics</h4><div id="strategies"></div><h4>Documented procedure examples</h4><p id="procedure-count"></p><div id="procedure-examples"></div></div>
+                <div id="atlas-source-context" hidden><h4>ATLAS threat maturity</h4><p id="atlas-source-maturity"></p><h4>Linked case studies</h4><div id="atlas-case-studies"></div><h4>Linked mitigations</h4><div id="atlas-mitigations"></div></div>
+                <section class="car-context" aria-labelledby="car-heading"><h4 id="car-heading">CAR source analytics</h4><div id="desk-car-results"></div></section>
+              </section>
+              <section class="evidence-section research-source-section" aria-labelledby="desk-external-sources-title"><h3 id="desk-external-sources-title" tabindex="-1">External research sources</h3><div id="desk-external-sources"><p>External source links are unavailable. Reload a complete local build.</p></div><p class="fine-print"><a href="./RESEARCH_SOURCES_LICENSES.txt" target="_blank" rel="noopener noreferrer">Mapping source licenses and notices</a></p></section>
+              <section id="panel-review" class="evidence-section" aria-labelledby="evidence-review">
+                <h3 id="evidence-review" tabindex="-1">Review checklist</h3><p>Catalog coverage describes available prompts. Assess detection effectiveness separately in your own environment.</p><ol class="review-list"><li><strong>Confirm the data.</strong><span>Check actual log sources, field names, timestamps, and collection gaps.</span></li><li><strong>Challenge the hypothesis.</strong><span>Use synthetic positive and negative cases. Account for normal administration.</span></li><li><strong>Test in isolation.</strong><span>Review generated code before any execution in a controlled environment.</span></li><li><strong>Document the result.</strong><span>Record evidence, limitations, reviewer, and test environment before promotion.</span></li></ol>
+              </section>
             </section>
             <section id="panel-flow" class="info-panel" role="tabpanel" aria-labelledby="tab-flow" hidden>
               <p class="eyebrow">ORDERED RESEARCH HYPOTHESIS</p><h3>Build an Attack Flow</h3><p>Arrange ATT&amp;CK steps while exploring techniques. This is a hypothesis, not observed activity or an executable attack.</p>
