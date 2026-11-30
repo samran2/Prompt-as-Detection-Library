@@ -108,7 +108,7 @@ async function run(environment = process.env) {
       const settings = page.getByRole('link', { name: 'Environment settings', exact: true });
       await settings.focus();
       await page.keyboard.press('Enter');
-      assert.equal(new URL(page.url()).hash, '#guide-environment');
+      await page.waitForURL(url => url.hash === '#guide-environment');
       assert.equal(await page.getByRole('heading', { name: 'Your environment' }).isVisible(), true);
     });
 
