@@ -7,6 +7,10 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added local detection-goal search in the assistant, with English and Finnish
+  phrases, exact technique IDs, and editable output settings.
+- Reuse a compatible applied environment profile in local assistant drafts.
+  Show the revision and missing fields next to the draft controls.
 - Added an optional Detection assistant with public Enterprise, ICS/OT and ATLAS
   examples. A Workers Free deployment can rank examples, and the default build
   demonstrates the workflow offline.

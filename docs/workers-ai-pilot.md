@@ -1,10 +1,10 @@
 # Detection assistant with Workers Free
 
-The Detection assistant tries three synthetic detection tasks. A configured
-Worker runs Cloudflare's `@cf/baai/bge-reranker-base` against four curated
-candidates per task. The assistant resolves the returned IDs in the pinned
-catalog and uses the local prompt composer to show a clarification draft.
-The output is a research suggestion and remains unvalidated.
+The Detection assistant searches the pinned catalog locally using an English
+description or technique ID. With Cloudflare configured, it can also rank three
+public synthetic tasks using `@cf/baai/bge-reranker-base` against four curated
+candidates per task. The local prompt composer turns a selected technique into a
+clarification draft. The output remains an unvalidated research suggestion.
 
 ## Data and cost boundaries
 

@@ -551,6 +551,7 @@ function contrastRatio(first, second) {
       const dialog = page.getByRole('dialog', { name: 'Detection assistant' });
       assert.equal(await dialog.isVisible(), true);
       assert.match(await page.locator('#ai-pilot-privacy').textContent(), /disabled in this build/);
+      await page.locator('#ai-pilot-examples summary').click();
       for (const [id, technique] of [['local-account', 'T1136.001'], ['controller-download', 'T0843'], ['untrusted-document', 'AML.T0051.001']]) {
         await page.locator('#ai-pilot-case').selectOption(id);
         await page.getByRole('button', { name: 'Show local example' }).click();
@@ -566,6 +567,33 @@ function contrastRatio(first, second) {
       await page.getByRole('button', { name: 'Open technique evidence' }).click();
       await page.locator('#panel-source').waitFor();
       assert.equal(await page.locator('#technique-id').textContent(), 'AML.T0051.001');
+    });
+    await check('free-form detection goals stay local and suggest editable task, target and evidence', async () => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(new URL('?technique=T1001', base).href);
+      await page.getByRole('button', { name: 'Detection assistant', exact: true }).click();
+      const goalInput = page.getByRole('searchbox', { name: 'What do you want to detect?' });
+      assert.equal(await goalInput.evaluate(node => node === document.activeElement), true);
+      await goalInput.fill('I want to detect the creation of local Windows user accounts in Microsoft Sentinel');
+      await goalInput.press('Enter');
+      assert.equal(await page.locator('#ai-pilot-technique').inputValue(), 'T1136.001');
+      assert.equal(await page.locator('#ai-pilot-target').inputValue(), 'Sentinel KQL');
+      assert.match(await page.locator('#ai-pilot-status').textContent(), /Local catalog match/);
+      await page.locator('#ai-pilot-mode').selectOption('hunt');
+      await page.locator('#ai-pilot-target').selectOption('Defender XDR');
+      const draft = await page.locator('#ai-pilot-draft').inputValue();
+      assert.match(draft, /Task: Threat hunt|task \(hunt\)/i);
+      assert.match(draft, /Defender XDR/);
+      assert.doesNotMatch(draft, /I want to detect the creation/);
+      await goalInput.fill('noobscureword123 aardvarktest456');
+      await goalInput.press('Enter');
+      assert.match(await page.locator('#ai-pilot-status').textContent(), /No clear match/);
+      assert.equal(await page.locator('#ai-pilot-result').isVisible(), false);
+      assert.doesNotMatch(page.url(), /aardvarktest456|I\+want\+to/);
+      await page.keyboard.press('Escape');
+      await page.locator('#ai-pilot-dialog').waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: 'Detection assistant', exact: true }).click();
+      assert.equal(await goalInput.inputValue(), '');
     });
     await check('no browser console errors or external requests', async () => { assert.deepEqual(failures, []); assert.deepEqual(external, []); });
     const limitations = ['No screen-reader audit or complete WCAG certification.', 'Clipboard denial tested; actual platform clipboard success is not asserted.', 'Hosted GitHub Pages and original application were not tested.'];

@@ -51,6 +51,16 @@ context, not proof of effectiveness or product compatibility.
 
 ## Try the Detection assistant
 
+Describe your detection goal in plain English or enter a technique ID.
+The local search matches catalog names and common phrases, including selected
+Finnish phrases. Confirm the technique, task, and output target before copying
+a clarification draft. Closing the assistant clears your description.
+
+Local drafts can use your applied environment profile. The profile supplies
+the default target when your description leaves it open. The result names the
+profile revision and lists missing details. Clear **Use applied environment
+profile** to leave that information out of a draft.
+
 Choose a public Enterprise, ICS/OT, or ATLAS example. A connected build sends
 only its example ID after you select **Rank techniques**. The browser resolves
 the returned IDs against the pinned catalog. Open the technique's Evidence tab
