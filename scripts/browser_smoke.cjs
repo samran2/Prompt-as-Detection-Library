@@ -542,6 +542,7 @@ function contrastRatio(first, second) {
     await require('./premium_browser_checks.cjs')({ page, base, check, output });
     await require('./reference_pilot_browser_checks.cjs')({ page, base, check, output, screenshot });
     await require('./reference_pilot_expansion_browser_checks.cjs')({ page, base, check, output, screenshot });
+    await require('./reference_profile_fit_browser_checks.cjs')({ page, base, check });
     await check('no browser console errors or external requests', async () => { assert.deepEqual(failures, []); assert.deepEqual(external, []); });
     const limitations = ['No screen-reader audit or complete WCAG certification.', 'Clipboard denial tested; actual platform clipboard success is not asserted.', 'Hosted GitHub Pages and original application were not tested.'];
     if (engine === 'webkit') limitations.push('WebKit screenshots omitted: locked Playwright screenshot preparation injects an inline style rejected by the application CSP. Functional checks and unfiltered console checks remain enabled; Chromium and Firefox provide visual evidence.');

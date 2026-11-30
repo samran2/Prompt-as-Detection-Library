@@ -6,6 +6,24 @@ environment. Confirm the listed table and fields against your actual collector,
 then open **Published evidence** and copy the draft. Each table label describes
 a project-defined normalized schema. Confirmations stay in the current tab.
 
+## Check one profile against the catalog
+
+In an existing Platform-neutral user profile, put explicit normalized-to-local
+table bindings in **Tables or log types** and scoped field bindings in **Field
+mappings**. For the first case, put `WindowsSecurity4720 = SecurityEvent` in
+the tables box and `WindowsSecurity4720.EventID = EventCode` in the mappings
+box. Use one declaration per line and the exact normalized names shown by
+the case. For a known gap, enter `!WindowsSecurity4720.EventID` instead.
+Local names may have dot-separated identifier segments. Prose and ambiguous
+duplicate declarations leave availability unknown.
+
+Open **What can I detect with this profile?** to inspect the declarations and
+confirm them once for the selected profile in this tab. The case list shows
+ready, missing and unknown inputs. Click a case to inspect the requirements,
+published evidence and draft. A changed profile revision requires another
+confirmation. You can still override availability for the open case. The
+draft includes the applicable confirmed local identifiers for copying.
+
 | ID | Area | Passive audit signal | Expected and observed results |
 | --- | --- | --- | --- |
 | PAD-REF-001 | Identity | Windows 4720, local account creation | [JSON](../validation/results/reference-pilot.json) |

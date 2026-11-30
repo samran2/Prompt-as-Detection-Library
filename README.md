@@ -56,6 +56,11 @@ Platform-neutral environment, inspect the Windows account-creation case
 test outcomes and copy a draft tailored to the confirmed facts. When information
 is missing, the draft asks for it.
 
+Open **What can I detect with this profile?** to check the 12 reference cases
+against explicitly mapped local table and field names. Confirm the mappings
+once for the profile revision, then open a case to inspect its telemetry gaps,
+published results and draft.
+
 The reference pilot covers 12 cases across endpoint, identity and cloud audit,
 with 48 synthetic outcomes. The catalog has 918 ATT&CK and 197 ATLAS entries.
 The reference cases are generated and native execution is pending.

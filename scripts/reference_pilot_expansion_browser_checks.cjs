@@ -74,7 +74,7 @@ async function referencePilotExpansionChecks({ page, base, check, output, screen
     if (screenshot) await screenshot({ path: path.join(output, 'reference-expansion-cloud.png') });
     await evidence.locator('summary').click();
     assert.equal(await evidence.locator('li').filter({ hasText: /Expected .* Observed/ }).count(), 4);
-    const hashes = await evidence.locator('code').allTextContents();
+    const hashes = await evidence.locator('details code').allTextContents();
     assert.ok(hashes.length >= 6 && hashes.every(value => /^(?:sha256:)?[a-f0-9]{64}$/.test(value)));
     assert.ok(await evidence.locator('a[href^="https://docs.aws.amazon.com/"]').count() >= 2);
     await page.evaluate(() => {

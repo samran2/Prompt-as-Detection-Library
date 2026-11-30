@@ -17,7 +17,9 @@
     let current;
     let openedTechnique;
     let profileKey = '';
-    let facts = { table: 'unknown', fields: {} };
+    let facts = { fields: {} };
+    let accepted = false;
+    let declared = new Map();
     let profiles = [];
     let table;
     let fields;
@@ -26,6 +28,8 @@
     const profile = $('profile');
     const draft = $('draft');
     const button = $('open');
+    const fit = root.PAD_REFERENCE_PROFILE_FIT;
+    const fitCases = new Map();
 
     function element(tag, text) {
       const node = document.createElement(tag);
@@ -104,37 +108,76 @@
     }
     function reset() {
       profileKey = '';
-      facts = { table: 'unknown', fields: {} };
+      facts = { fields: {} };
+      accepted = false;
+      declared = new Map();
+    }
+    function renderFit(active) {
+      if (!fit) return;
+      const compatible = available.filter(item => model.compatibleProfile(item, active));
+      const entries = fit.forCases(declared, compatible);
+      const confirmation = $('fit-confirm');
+      confirmation.hidden = entries.length === 0;
+      confirmation.disabled = accepted;
+      $('fit-help').textContent = accepted
+        ? 'Confirmed for this profile revision in this tab. The evidence for each case is published separately.'
+        : fitHelp(compatible.length > 0, entries.length > 0);
+      $('fit-mappings').replaceChildren(...entries.map(([key, entry]) =>
+        element('li', entry.state === 'missing' ? key + ' · Missing' : key + ' = ' + entry.value)));
+      let ready = 0;
+      for (const item of available) {
+        const input = fit.factsFor(item, accepted ? declared : new Map(), item === current ? facts : {});
+        const assessment = model.assess(item, active, input);
+        if (assessment.status === 'ready') ready++;
+        const missing = assessment.rows.filter(row => row.state === 'missing').length;
+        const unknown = assessment.rows.filter(row => row.state === 'unknown').length;
+        fitCases.get(item.id).textContent = assessment.status === 'ready' ? 'Ready to draft'
+          : missing ? 'Missing ' + missing + ' · Unknown ' + unknown : 'Unknown ' + unknown;
+      }
+      $('fit-count').textContent = ready + ' of ' + available.length + ' reference cases ready to draft.';
+    }
+    function fitHelp(compatible, hasMappings) {
+      if (!compatible) return 'Select a Platform-neutral user profile to check these reference cases.';
+      if (hasMappings) return 'Review these local names and gaps before confirming them for all listed cases.';
+      return 'Add explicit mappings to the saved profile, for example WindowsSecurity4720 = SecurityEvent and WindowsSecurity4720.EventID = EventCode. You can also confirm fields for a single case.';
     }
     function render() {
       const active = selected();
       const key = active ? JSON.stringify(active) : '';
-      if (key !== profileKey) reset();
-      profileKey = key;
+      if (key !== profileKey) {
+        reset();
+        profileKey = key;
+        if (fit) declared = fit.read(active);
+      }
       const eligible = model.compatibleProfile(current, active);
-      const assessment = model.assess(current, active, facts);
+      const input = fit?.factsFor(current, accepted ? declared : new Map(), facts) ?? facts;
+      const assessment = model.assess(current, active, input);
       const gaps = assessment.rows.filter(row => row.state !== 'confirmed');
       const confirmed = current === pilot ? 'table and all five fields' : 'table and all required fields';
       $('readiness').textContent = assessment.status === 'ready'
         ? 'Confirmed for drafting · ' + confirmed
         : !eligible ? assessment.reasons[0] : 'Needs input · ' + gaps.map(row => row.name + ' (' + labels[row.state] + ')').join(', ');
       $('confirm-all').disabled = !eligible;
-      table.value = facts.table;
+      table.value = input.table || 'unknown';
       table.disabled = !eligible;
       for (const [name, select] of fields) {
-        select.value = facts.fields[name] || 'unknown';
-        select.disabled = !eligible || facts.table !== 'confirmed';
+        select.value = input.fields[name] || 'unknown';
+        select.disabled = !eligible || input.table !== 'confirmed';
       }
       const draftModel = current === pilot ? model : expansionModel;
       draft.value = draftModel.buildDraft(current, assessment);
+      if (eligible && input.mapping?.length) {
+        draft.value += '\n\nAnalyst-confirmed local schema mappings (literal identifiers):\n' + input.mapping.join('\n');
+      }
       $('copy-status').textContent = '';
+      renderFit(active);
     }
 
     function selectCase(reference) {
       if (reference === current) return;
       current = reference;
       picker.value = reference.id;
-      reset();
+      facts = { fields: {} };
       $('fields').replaceChildren();
       $('field-options').open = false;
       table = control(reference.table, 'table', 'Normalized local table');
@@ -172,6 +215,31 @@
         }
       });
       $('case-group').hidden = false;
+    }
+    if (fit) {
+      for (const item of available) {
+        const row = element('li');
+        const choose = element('button', item.title);
+        choose.type = 'button';
+        choose.addEventListener('click', () => {
+          selectCase(item);
+          render();
+          $('requirements-title').focus();
+        });
+        const state = element('span');
+        fitCases.set(item.id, state);
+        row.append(choose, state);
+        $('fit-cases').append(row);
+      }
+      $('fit-confirm').addEventListener('click', () => {
+        if (!fit.forCases(declared, available.filter(item => model.compatibleProfile(item, selected()))).length) return;
+        accepted = true;
+        render();
+        $('fit-count').focus();
+      });
+      $('fit-count').tabIndex = -1;
+      $('requirements-title').tabIndex = -1;
+      $('fit').hidden = false;
     }
     selectCase(pilot);
     profile.addEventListener('change', render);

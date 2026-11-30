@@ -147,7 +147,7 @@ async function referencePilotChecks({page, base, check, output, screenshot}) {
   await check('reference pilot publishes four expected and observed outcomes with their hash bindings', async () => {
     await evidence.locator('summary').click();
     assert.equal(await evidence.locator('li').filter({hasText: /Expected .* Observed/i}).count(), 4);
-    const hashes = await evidence.locator('code').allTextContents();
+    const hashes = await evidence.locator('details code').allTextContents();
     assert.ok(hashes.length >= 6 && hashes.every(digest => /^(?:sha256:)?[a-f0-9]{64}$/.test(digest)));
     await evidence.locator('summary').click();
   });
