@@ -7,6 +7,9 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added an optional Detection assistant with public Enterprise, ICS/OT and ATLAS
+  examples. A Workers Free deployment can rank examples, and the default build
+  demonstrates the workflow offline.
 - Refined the Workbench with warm neutral surfaces and clearer visual hierarchy.
   Quick composition places the draft and **Copy prompt** before optional
   environment settings.

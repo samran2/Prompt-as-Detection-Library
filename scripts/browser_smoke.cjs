@@ -543,6 +543,30 @@ function contrastRatio(first, second) {
     await require('./reference_pilot_browser_checks.cjs')({ page, base, check, output, screenshot });
     await require('./reference_pilot_expansion_browser_checks.cjs')({ page, base, check, output, screenshot });
     await require('./reference_profile_fit_browser_checks.cjs')({ page, base, check });
+    await check('detection assistant opens all local examples without replacing the draft or reaching the network', async () => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(new URL('?technique=T1001', base).href);
+      await page.locator('#prompt').fill('Synthetic existing draft kept in the workbench.');
+      await page.getByRole('button', { name: 'Detection assistant', exact: true }).click();
+      const dialog = page.getByRole('dialog', { name: 'Detection assistant' });
+      assert.equal(await dialog.isVisible(), true);
+      assert.match(await page.locator('#ai-pilot-privacy').textContent(), /disabled in this build/);
+      for (const [id, technique] of [['local-account', 'T1136.001'], ['controller-download', 'T0843'], ['untrusted-document', 'AML.T0051.001']]) {
+        await page.locator('#ai-pilot-case').selectOption(id);
+        await page.getByRole('button', { name: 'Show local example' }).click();
+        assert.equal(await page.locator('#ai-pilot-technique').inputValue(), technique);
+        assert.match(await page.locator('#ai-pilot-draft').inputValue(), /DRAFT/);
+        assert.match(await page.locator('#ai-pilot-status').textContent(), /Local catalog example/);
+      }
+      assert.equal(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('#prompt').inputValue(), 'Synthetic existing draft kept in the workbench.');
+      await page.getByRole('button', { name: 'Detection assistant', exact: true }).click();
+      await page.getByRole('button', { name: 'Open technique evidence' }).click();
+      await page.locator('#panel-source').waitFor();
+      assert.equal(await page.locator('#technique-id').textContent(), 'AML.T0051.001');
+    });
     await check('no browser console errors or external requests', async () => { assert.deepEqual(failures, []); assert.deepEqual(external, []); });
     const limitations = ['No screen-reader audit or complete WCAG certification.', 'Clipboard denial tested; actual platform clipboard success is not asserted.', 'Hosted GitHub Pages and original application were not tested.'];
     if (engine === 'webkit') limitations.push('WebKit screenshots omitted: locked Playwright screenshot preparation injects an inline style rejected by the application CSP. Functional checks and unfiltered console checks remain enabled; Chromium and Firefox provide visual evidence.');
