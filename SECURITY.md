@@ -74,6 +74,9 @@ No guaranteed response, remediation or disclosure timeline is stated.
 - The local research API is read-only and binds to loopback by default. Its
   cursors, request limits, ETags and method restrictions are security controls,
   not authentication. Do not expose the reference server directly to the internet.
+- The separate [developer service](apps/developer-api/README.md) issues scoped
+  catalog access keys after GitHub sign-in. Review its
+  [threat model](governance/threat-models/developer-api.md) before public deployment.
 - Data contracts reject unsupported maturity claims. They do not authenticate a
   reviewer or laboratory; signed, independently reviewed evidence is still needed.
 

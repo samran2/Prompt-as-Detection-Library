@@ -22,6 +22,12 @@ or a release date.
 
 ## Purpose and limits
 
+For an opt-in service with GitHub sign-in, access keys and daily quotas, see the
+[developer beta](../apps/developer-api/README.md) and its
+[deployment decision](../governance/decisions/0011-hosted-developer-api-beta.md).
+The limitations below describe the local reference service and its original
+unauthenticated catalog deployment design.
+
 The API makes public, versioned research objects discoverable without changing
 the local-first product. The reference implementation exposes techniques,
 prompts, dataset versions, generated relationships, and bounded local search. It
