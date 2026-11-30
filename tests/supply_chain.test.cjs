@@ -162,15 +162,23 @@ test('the only OCI build boundary is digest-pinned and has a blocking image scan
   }
   assert.deepEqual(containerFiles, ['apps/research-api/Dockerfile']);
   const dockerfile = read(containerFiles[0]);
-  assert.match(dockerfile, /^FROM\s+[^\s@]+@sha256:[0-9a-f]{64}$/m);
-  assert.match(
-    dockerfile,
-    /^FROM gcr\.io\/distroless\/nodejs24-debian13:nonroot@sha256:6abfcb367ebc291572c774c1592a986be2ab26a2486f73093401327495a5962a$/m,
-  );
+  const stages = dockerfile.match(/^FROM .+$/gm);
+  assert.equal(stages.length, 2);
+  assert.match(stages[0], /^FROM gcr\.io\/distroless\/nodejs24-debian13:nonroot@sha256:[0-9a-f]{64} AS node-runtime$/);
+  assert.match(stages[1], /^FROM gcr\.io\/distroless\/base-nossl-debian13:nonroot@sha256:[0-9a-f]{64}$/);
+  const runtimeCopies = dockerfile.match(/^COPY --from=node-runtime .+$/gm);
+  assert.deepEqual(runtimeCopies, [
+    'COPY --from=node-runtime /nodejs/LICENSE /nodejs/LICENSE',
+    'COPY --from=node-runtime /nodejs/bin/node /nodejs/bin/node',
+    'COPY --from=node-runtime /usr/lib/*-linux-gnu/libgcc_s.so.1 /usr/lib/libgcc_s.so.1',
+    'COPY --from=node-runtime /usr/lib/*-linux-gnu/libstdc++.so.6.* /usr/lib/libstdc++.so.6',
+    'COPY --from=node-runtime /var/lib/dpkg/status.d/gcc-14-base /var/lib/dpkg/status.d/libgcc-s1 /var/lib/dpkg/status.d/libstdc++6 /var/lib/dpkg/status.d/',
+  ]);
   assert.doesNotMatch(dockerfile, /^RUN\b/m, 'runtime construction must not depend on mutable package repositories');
   assert.doesNotMatch(dockerfile, /\b(?:apk|apt(?:-get)?|npm|npx|corepack|yarn)\b/);
   assert.match(dockerfile, /^COPY --chown=65532:65532 /m);
   assert.match(dockerfile, /^USER 65532:65532$/m);
+  assert.match(dockerfile, /^ENTRYPOINT \["\/nodejs\/bin\/node"\]$/m);
   assert.match(dockerfile, /^\s*CMD \["\/nodejs\/bin\/node", "-e", /m);
   assert.match(dockerfile, /^CMD \["apps\/research-api\/src\/server\.mjs"\]$/m);
   const dockerignore = read('.dockerignore');

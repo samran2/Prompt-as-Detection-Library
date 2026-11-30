@@ -28,6 +28,21 @@ jobs:
           persist-credentials: false
       - name: Build the unprivileged research API image without publishing it
         run: docker build --file apps/research-api/Dockerfile --tag prompt-as-detection-research-api:ci .
+      - name: Verify the read-only image starts without external networking
+        run: |
+          image=prompt-as-detection-research-api:ci
+          docker run --rm --network none "$image" -p 'JSON.stringify({uid:process.getuid(),node:process.versions.node,openssl:process.versions.openssl,zstd:process.versions.zstd})'
+          container=$(docker run --detach --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --health-interval 2s "$image")
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          for attempt in {1..20}; do
+            if [[ "$(docker inspect --format '{{.State.Health.Status}}' "$container")" == healthy ]]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs "$container"
+          exit 1
       - name: Block high and critical image vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
