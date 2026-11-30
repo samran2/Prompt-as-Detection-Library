@@ -1,5 +1,7 @@
 # Reference pilot · Windows local account creation
 
+Browse [all 12 reference cases and reports](reference-pilot-catalog.md).
+
 The first reference case, **PAD-REF-001 v1.0.0**, uses Windows Security event
 4720 as a read-only account-creation signal for ATT&CK T1136.001. The
 Platform-neutral workflow is available in the Workbench from this checkout.

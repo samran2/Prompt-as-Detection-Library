@@ -1,0 +1,116 @@
+[
+  {
+    "id": "PAD-REF-006",
+    "version": "1.0.0",
+    "category": "identity",
+    "title": "Windows monitored local group membership addition",
+    "techniqueId": "T1098.007",
+    "strategyId": "DET0310",
+    "analyticId": "AN0865",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=4728, 4729, 4732, 4733, 4756, 4757",
+    "table": "WindowsSecurity4732",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Windows Security event identifier." },
+      { "name": "TargetSid", "source": "EventData/TargetSid", "meaning": "Security identifier of the group receiving a new member." },
+      { "name": "MemberSid", "source": "EventData/MemberSid", "meaning": "Security identifier of the added member." },
+      { "name": "SubjectUserSid", "source": "EventData/SubjectUserSid", "meaning": "Security identifier of the account requesting the membership change." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Windows Security Event 4732", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732" }
+    ],
+    "hypothesis": "Review an event 4732 for the selected synthetic group when the requesting identifier differs from the synthetic approved actor.",
+    "limitations": [
+      "WindowsSecurity4732 describes a normalized fixture table and must be mapped to a real audit source.",
+      "This case uses one event listed by AN0865 and covers only additions to the one selected group.",
+      "A group and requesting identity match do not establish intent or authorization; the synthetic exception only exercises the fixture comparator."
+    ],
+    "rule": {
+      "match": { "EventID": "4732", "TargetSid": "S-1-5-21-100001-200001-300001-4901" },
+      "exclude": { "SubjectUserSid": "S-1-5-21-100001-200001-300001-4101" }
+    },
+    "fixtures": [
+      { "id": "positive", "expected": "match", "row": { "EventID": "4732", "TargetSid": "S-1-5-21-100001-200001-300001-4901", "MemberSid": "S-1-5-21-100001-200001-300001-4201", "SubjectUserSid": "S-1-5-21-100001-200001-300001-4301" } },
+      { "id": "benign", "expected": "no-match", "row": { "EventID": "4732", "TargetSid": "S-1-5-21-100001-200001-300001-4901", "MemberSid": "S-1-5-21-100001-200001-300001-4201", "SubjectUserSid": "S-1-5-21-100001-200001-300001-4101" } },
+      { "id": "missing-telemetry", "expected": "insufficient-telemetry", "row": { "EventID": "4732", "TargetSid": "S-1-5-21-100001-200001-300001-4901", "SubjectUserSid": "S-1-5-21-100001-200001-300001-4301" } },
+      { "id": "scope-boundary", "expected": "no-match", "row": { "EventID": "4732", "TargetSid": "S-1-5-21-100001-200001-300001-4902", "MemberSid": "S-1-5-21-100001-200001-300001-4201", "SubjectUserSid": "S-1-5-21-100001-200001-300001-4301" } }
+    ]
+  },
+  {
+    "id": "PAD-REF-007",
+    "version": "1.0.0",
+    "category": "identity",
+    "title": "Windows single-account failed logon signal",
+    "techniqueId": "T1110.001",
+    "strategyId": "DET0551",
+    "analyticId": "AN1521",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=4625",
+    "table": "WindowsSecurity4625",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Windows Security event identifier." },
+      { "name": "TargetUserName", "source": "EventData/TargetUserName", "meaning": "Name of the account whose logon failed." },
+      { "name": "TargetDomainName", "source": "EventData/TargetDomainName", "meaning": "Domain or computer name associated with the failed account." },
+      { "name": "SubStatus", "source": "EventData/SubStatus", "meaning": "Additional logon failure reason, recorded here as normalized hexadecimal text." },
+      { "name": "LogonType", "source": "EventData/LogonType", "meaning": "Recorded logon type, recorded here as normalized decimal text." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Windows Security Event 4625", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625" }
+    ],
+    "hypothesis": "Review one event 4625 with a bad-password substatus for a selected synthetic account and domain, excluding the exercise's routine interactive logon type.",
+    "limitations": [
+      "WindowsSecurity4625 describes a normalized fixture table and does not establish collection or a product schema.",
+      "A single authentication failure may reflect a typo or stale credentials and is not evidence of password guessing.",
+      "This case uses one failure signal from AN1521 without aggregating repeated failures, correlating sources, or covering other substatus encodings.",
+      "The synthetic exception illustrates one test scope; real interactive failures can also warrant investigation."
+    ],
+    "rule": {
+      "match": { "EventID": "4625", "TargetUserName": "synthetic-review-user", "TargetDomainName": "SYNTHETIC", "SubStatus": "0xc000006a" },
+      "exclude": { "LogonType": "2" }
+    },
+    "fixtures": [
+      { "id": "positive", "expected": "match", "row": { "EventID": "4625", "TargetUserName": "synthetic-review-user", "TargetDomainName": "SYNTHETIC", "SubStatus": "0xc000006a", "LogonType": "3" } },
+      { "id": "benign", "expected": "no-match", "row": { "EventID": "4625", "TargetUserName": "synthetic-review-user", "TargetDomainName": "SYNTHETIC", "SubStatus": "0xc000006a", "LogonType": "2" } },
+      { "id": "missing-telemetry", "expected": "insufficient-telemetry", "row": { "EventID": "4625", "TargetUserName": "synthetic-review-user", "TargetDomainName": "SYNTHETIC", "LogonType": "3" } },
+      { "id": "scope-boundary", "expected": "no-match", "row": { "EventID": "4625", "TargetUserName": "synthetic-review-user", "TargetDomainName": "OTHER-SYNTHETIC", "SubStatus": "0xc000006a", "LogonType": "3" } }
+    ]
+  },
+  {
+    "id": "PAD-REF-008",
+    "version": "1.0.0",
+    "category": "identity",
+    "title": "Windows selected-account lockout signal",
+    "techniqueId": "T1531",
+    "strategyId": "DET0120",
+    "analyticId": "AN0334",
+    "logSource": "WinEventLog:Security",
+    "channel": "EventCode=4723, 4724, 4740",
+    "table": "WindowsSecurity4740",
+    "fields": [
+      { "name": "EventID", "source": "System/EventID", "meaning": "Windows Security event identifier." },
+      { "name": "TargetSid", "source": "EventData/TargetSid", "meaning": "Security identifier of the account that was locked out." },
+      { "name": "TargetUserName", "source": "EventData/TargetUserName", "meaning": "Name of the locked-out account, available for analyst review." },
+      { "name": "Computer", "source": "System/Computer", "meaning": "Computer that recorded the audit event, distinct from the calling computer." }
+    ],
+    "vendor": [
+      { "title": "Microsoft Windows Security Event 4740", "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4740" }
+    ],
+    "hypothesis": "Review a 4740 event for the selected synthetic account identifier outside the dedicated synthetic exercise audit host.",
+    "limitations": [
+      "WindowsSecurity4740 describes a normalized fixture table; confirm the real collection, source and field mapping.",
+      "This is the lockout signal from AN0334 without the analytic's additional event correlation.",
+      "A lockout can arise from routine authentication activity and cannot by itself establish deliberate account access removal.",
+      "The recording Computer is not the caller; excluding the synthetic exercise host is solely a fixture condition."
+    ],
+    "rule": {
+      "match": { "EventID": "4740", "TargetSid": "S-1-5-21-100003-200003-300003-4201" },
+      "exclude": { "Computer": "training-audit.example.test" }
+    },
+    "fixtures": [
+      { "id": "positive", "expected": "match", "row": { "EventID": "4740", "TargetSid": "S-1-5-21-100003-200003-300003-4201", "TargetUserName": "synthetic-observer", "Computer": "identity-audit.example.test" } },
+      { "id": "benign", "expected": "no-match", "row": { "EventID": "4740", "TargetSid": "S-1-5-21-100003-200003-300003-4201", "TargetUserName": "synthetic-observer", "Computer": "training-audit.example.test" } },
+      { "id": "missing-telemetry", "expected": "insufficient-telemetry", "row": { "EventID": "4740", "TargetUserName": "synthetic-observer", "Computer": "identity-audit.example.test" } },
+      { "id": "scope-boundary", "expected": "no-match", "row": { "EventID": "4740", "TargetSid": "S-1-5-21-100004-200004-300004-4201", "TargetUserName": "synthetic-observer", "Computer": "identity-audit.example.test" } }
+    ]
+  }
+]

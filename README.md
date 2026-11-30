@@ -56,10 +56,11 @@ Platform-neutral environment, inspect the Windows account-creation case
 test outcomes and copy a draft tailored to the confirmed facts. When information
 is missing, the draft asks for it.
 
-The one reference case and its simulation evidence are tracked separately from
-the 918 ATT&CK and 197 ATLAS catalog entries. The case is generated, with native
-execution pending. [Walkthrough](docs/reference-pilot.md) ·
-[Recorded results](validation/results/reference-pilot.json).
+The reference pilot covers 12 cases across endpoint, identity and cloud audit,
+with 48 synthetic outcomes. The catalog has 918 ATT&CK and 197 ATLAS entries.
+The reference cases are generated and native execution is pending.
+[Walkthrough](docs/reference-pilot.md) · [All 12 cases and results](docs/reference-pilot-catalog.md) ·
+[PAD-REF-001 result](validation/results/reference-pilot.json).
 
 ### Explore the full catalog
 

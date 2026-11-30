@@ -585,9 +585,12 @@
   referencePilotUI = globalThis.PAD_REFERENCE_PILOT_UI?.create({
     document,
     pilot: globalThis.PAD_REFERENCE_PILOT_DATA,
+    cases: globalThis.PAD_REFERENCE_PILOT_EXPANSION,
     model: globalThis.PAD_REFERENCE_PILOT,
+    expansionModel: globalThis.PAD_REFERENCE_PILOT_EXPANSION_MODEL,
     getProfiles: () => environmentUI.snapshot().profiles,
     getSelectedId: () => $('environment-select').value || state.environment?.id || '',
+    getSelectedTechniqueId: () => state.selected?.id || '',
   });
   filter(true);
   applyTheme(initialTheme);

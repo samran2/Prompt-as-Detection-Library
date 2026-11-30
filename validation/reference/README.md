@@ -1,5 +1,9 @@
 # Reference pilot evidence
 
+The [reference catalog](../../docs/reference-pilot-catalog.md) links the eleven
+expansion cases and their individual results. Run `npm run reference:verify`
+to replay both the first case and the expansion without network access.
+
 PAD-REF-001 is a platform-neutral detection hypothesis for Windows local user
 creation in Enterprise ATT&CK T1136.001. The offline runner verifies the
 technique, DET0447, AN1235 and the Security 4720 source relationship against
