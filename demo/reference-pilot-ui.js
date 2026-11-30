@@ -117,7 +117,7 @@
       const compatible = available.filter(item => model.compatibleProfile(item, active));
       const entries = fit.forCases(declared, compatible);
       const confirmation = $('fit-confirm');
-      confirmation.hidden = entries.length === 0;
+      $('fit-review').hidden = entries.length === 0;
       confirmation.disabled = accepted;
       $('fit-help').textContent = accepted
         ? 'Confirmed for this profile revision in this tab. The evidence for each case is published separately.'
@@ -147,7 +147,10 @@
       if (key !== profileKey) {
         reset();
         profileKey = key;
-        if (fit) declared = fit.read(active);
+        if (fit) {
+          declared = fit.read(active);
+          $('fit-review').open = true;
+        }
       }
       const eligible = model.compatibleProfile(current, active);
       const input = fit?.factsFor(current, accepted ? declared : new Map(), facts) ?? facts;
@@ -234,6 +237,7 @@
       $('fit-confirm').addEventListener('click', () => {
         if (!fit.forCases(declared, available.filter(item => model.compatibleProfile(item, selected()))).length) return;
         accepted = true;
+        $('fit-review').open = false;
         render();
         $('fit-count').focus();
       });

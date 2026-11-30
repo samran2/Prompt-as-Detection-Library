@@ -34,6 +34,7 @@ module.exports = async function referenceProfileFitChecks({ page, base, check })
     assert.doesNotMatch(await draft.inputValue(), /SampleSecurity/);
     await accept.click();
     assert.match(await count.textContent(), /^1 of 12/);
+    assert.equal(await fit.locator('#reference-pilot-fit-review').evaluate(node => node.open), false);
     assert.match(await draft.inputValue(), /WindowsSecurity4720 = SampleSecurity/);
     await fit.getByRole('button', { name: /IAM access key creation audit/i }).click();
     assert.match(await dialog.locator('#reference-pilot-readiness').textContent(), /principalId \(Missing\)/);
@@ -47,6 +48,7 @@ module.exports = async function referenceProfileFitChecks({ page, base, check })
     await page.getByRole('button', { name: 'Save profile', exact: true }).click();
     await page.locator('#environment-dialog').waitFor({ state: 'hidden' });
     await open.click();
+    assert.equal(await accept.isVisible(), true);
     assert.equal(await accept.isEnabled(), true);
     assert.match(await count.textContent(), /^0 of 12/);
     assert.doesNotMatch(await draft.inputValue(), /SampleCloudAudit/);
