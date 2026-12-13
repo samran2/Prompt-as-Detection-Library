@@ -7,6 +7,15 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added a [seven-plane investigation exercise](docs/agent-adoption.md)
+  linking pinned prompts to scoped synthetic evidence and checking agent proposals.
+
+- Added an offline [agent benchmark](docs/agent-benchmark.md) for paired
+  classification and missing-field checks across the 12 synthetic reference cases.
+  Reports are diagnostic only and never update the review registry.
+- Added a synthetic server investigation lab demonstrating a one-use,
+  tenant-scoped read with no network service or operational actions.
+
 - Refined the Workbench with warm neutral surfaces and clearer visual hierarchy.
   Quick composition places the draft and **Copy prompt** before optional
   environment settings.
