@@ -1,5 +1,11 @@
 # Security policy
 
+**Public exercise only.** Do not provide protected data, including CUI, FCI,
+security protection data or operational logs, to this project, issue tracker,
+browser, operator tools or third parties. No assessment status is asserted.
+See [controlled-data engineering gates](docs/controlled-boundary.md) for
+separate future deployment requirements and explicit exclusions.
+
 ## Project status and reporting
 
 Version `0.4.0.dev4` is the current development candidate. The earlier

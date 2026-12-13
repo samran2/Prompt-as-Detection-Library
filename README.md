@@ -15,6 +15,18 @@ No draft is described as operationally validated without evidence.
 See [how to get a useful answer](docs/prompt-clarity.md) for target selection,
 environment inputs and the limits of these checks.
 
+## Assurance console · local preview
+
+[Run the console](docs/assurance-console.md) to compare eight synthetic sources,
+inspect an AI workload, search a separate ATT&CK 20.1 projection (935 active
+records), export a blind challenge, repeat policy checks and explore the
+[commercial preview](docs/self-service.md). The classic counts above remain
+specific to the 19.2 workbench. Neither lane claims detection validation.
+
+**Public and synthetic data only.** See the [CMMC planning register and
+engineering acceptance criteria](docs/controlled-boundary.md). There is no
+authorized CUI boundary, active checkout or model service in this build.
+
 ## Try it in your browser
 
 **[Open the live demo →](https://samran2.github.io/Prompt-as-Detection-Library/)**

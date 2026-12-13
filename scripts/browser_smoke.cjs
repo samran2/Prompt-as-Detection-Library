@@ -551,4 +551,5 @@ function contrastRatio(first, second) {
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify({ version:project.version, catalogRecords:combinedCatalog.length, attackRecords:catalog.length, atlasRecords:atlasCatalog.length, engine, browser: browser.version(), node: process.version, basePath:boundary.basePath, checks: results, failures: diagnostics.errors, externalRequests: diagnostics.externalRequests, limitations }, null, 2) + '\n');
     console.log(`${results.length} browser checks passed.`);
   } finally { await browser.close(); }
+  if (engine === 'chromium') await require('./console_smoke.cjs').run();
 })().catch(error => { console.error(error); process.exitCode = 1; });

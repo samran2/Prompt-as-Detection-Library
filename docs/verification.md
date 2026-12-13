@@ -1,5 +1,22 @@
 # Verification records
 
+## Local console candidate · 2026-12-13 (Europe/Helsinki)
+
+Local Node 24 checks: 538 Node tests, 16 Python tests, npm run check and
+npm run build passed. The allowlisted distribution matched all 51 source files.
+The Chromium run used the locked QA tooling with a separate Chromium 152
+executable on loopback. 93 workbench and 23 environment checks passed; the six
+console views passed at 1440, 390 and 320 px with no external requests or
+browser storage writes observed in the console exercise. Inspected desktop
+and mobile captures. No independent accessibility assessment.
+
+The 20.1 verifier matched pinned STIX inputs. Policy replay passed 56 cases.
+The answer key matched 96/96; the deliberately faulty control matched 80/96,
+with eight missed changes and eight unjustified conclusions. No live model
+or detection backend, customer system, payment provider, regulated environment,
+assessment or hosted deployment is covered by this record. These results do
+not carry earlier reviews forward.
+
 ## Telemetry-first reference pilot
 
 PAD-REF-001 was built from `main` at `4496045`. The local Node suite passed
