@@ -65,7 +65,9 @@ The reference pilot covers 12 cases across endpoint, identity and cloud audit,
 with 48 synthetic outcomes. The catalog has 918 ATT&CK and 197 ATLAS entries.
 The reference cases are generated and native execution is pending.
 [Walkthrough](docs/reference-pilot.md) · [All 12 cases and results](docs/reference-pilot-catalog.md) ·
-[PAD-REF-001 result](validation/results/reference-pilot.json).
+[PAD-REF-001 result](validation/results/reference-pilot.json) ·
+[Compare agent responses offline](docs/agent-benchmark.md) ·
+[Investigate across seven security domains](docs/agent-adoption.md).
 
 ### Explore the full catalog
 
