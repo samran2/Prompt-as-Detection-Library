@@ -19,6 +19,15 @@ relabel imported metadata as MIT. Full catalog imports require separate review.
 
 ## Owner decision
 
+The same approved MIT terms and Copyright (c) 2026 samran2 apply to the
+original console UI, assurance and workload exercises, evaluation tools,
+federation and billing reference code, and associated documentation, including
+the original seven-domain and comparison tools. The ATT&CK 20.1 field delta
+is a derivative of MITRE material under the [ATT&CK notice](../demo/THIRD_PARTY_LICENSE.txt).
+ATLAS remains under its [own terms](../demo/ATLAS_LICENSE.txt). The embedded
+notice strings reproduce their source files for offline downloads. The plan
+simulation does not change rights in the open code or upstream material.
+
 On 2026-09-08, the owner explicitly approved the MIT License for original project
 code and associated documentation in this independent project.
 The copyright notice is `Copyright (c) 2026 samran2`, using the verified GitHub

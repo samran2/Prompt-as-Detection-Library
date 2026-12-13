@@ -7,6 +7,18 @@ new code. Original project code and associated documentation use the owner-appro
 [MIT License](LICENSE), Copyright (c) 2026 samran2. MITRE data retains separate
 terms; see the [resolved licensing record](docs/licensing.md).
 
+## Security acceptance for every code change
+
+Treat [controlled-data engineering criteria](docs/controlled-boundary.md) as
+design constraints even for demos. Describe affected data classes, trust
+boundaries and failure behavior. Include negative tests for changed parsing,
+authorization or export paths, plus a reproducible build and rollback note.
+Use public or synthetic fixtures only. No PR can assert assessment outcomes.
+Keep generated evidence, customer data and secrets out of public changes.
+Check [release roles](docs/release-process.md) and report unresolved gaps.
+Review the separate [20.1 projection](docs/attack20-projection.md) independently
+of UI work; the classic default remains pinned.
+
 ## Making a change
 
 1. Read [AGENTS](AGENTS.md), [SPEC](SPEC.md) and the

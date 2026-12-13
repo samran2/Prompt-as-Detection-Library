@@ -7,6 +7,12 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added the [assurance console](docs/assurance-console.md) with eight synthetic
+  evidence sources, a signed model-policy exercise, challenge scoring and signed
+  aggregate controls. Added console asset and distribution checks, a CMMC
+  planning register and a [self-service simulation](docs/self-service.md).
+  No new network service, model run, customer ingestion or live checkout.
+
 - Added an independent [ATT&CK 20.1 projection](docs/attack20-projection.md)
   and source verifier with 935 active records. The default 19.2 workbench,
   review status and existing generated artifacts stay on their original pins.
