@@ -7,6 +7,10 @@ conversations are not independent release evidence.
 
 ## Unreleased
 
+- Added an independent [ATT&CK 20.1 projection](docs/attack20-projection.md)
+  and source verifier with 935 active records. The default 19.2 workbench,
+  review status and existing generated artifacts stay on their original pins.
+
 - Added a [seven-plane investigation exercise](docs/agent-adoption.md)
   linking pinned prompts to scoped synthetic evidence and checking agent proposals.
 

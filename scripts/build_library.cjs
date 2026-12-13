@@ -171,7 +171,7 @@ function validateObject(object) {
   }
 }
 
-function indexBundle(bundle, domain) {
+function indexBundle(bundle, domain, release) {
   objectKeys(bundle, ['type', 'id', 'objects'], 'bundle');
   requireCondition(bundle.type === 'bundle' && STIX_ID.test(bundle.id), 'Invalid source bundle');
   const objects = array(bundle.objects, 'bundle objects');
@@ -182,7 +182,7 @@ function indexBundle(bundle, domain) {
     byId.set(object.id, object);
   }
   const collections = objects.filter(object => object.type === 'x-mitre-collection');
-  requireCondition(collections.length === 1 && collections[0].x_mitre_version === '19.2', 'Invalid source collection release');
+  requireCondition(collections.length === 1 && collections[0].x_mitre_version === release, 'Invalid source collection release');
   const techniques = objects.filter(object => object.type === 'attack-pattern' && active(object));
   requireCondition(techniques.length === domain.count, 'Source active technique count mismatch');
   const ids = techniques.map(object => external(object, TECHNIQUE_ID).external_id);
@@ -231,7 +231,10 @@ function groupBy(items, getter) {
   return groups;
 }
 
-function convertBundles(bundles) {
+function convertBundles(bundles, release = '19.2') {
+  requireCondition(['19.2', '20.1'].includes(release), 'Unsupported ATT&CK version');
+  const current = release === '20.1';
+  const counts = current ? [706, 125, 104] : DOMAINS.map(d => d.count);
   requireCondition(Array.isArray(bundles) && bundles.length === DOMAINS.length, 'Expected three source bundles');
   const records = [];
   const procedures = [];
@@ -239,7 +242,7 @@ function convertBundles(bundles) {
   const unlinkedAnalytics = [];
   const domains = [];
   for (const [domainIndex, domain] of DOMAINS.entries()) {
-    const { objects, byId, techniques, relationships, collection } = indexBundle(bundles[domainIndex], domain);
+    const { objects, byId, techniques, relationships, collection } = indexBundle(bundles[domainIndex], { ...domain, count: counts[domainIndex] }, release);
     const techniqueStixIds = new Set(techniques.map(technique => technique.id));
     const tactics = new Map(objects.filter(object => object.type === 'x-mitre-tactic' && active(object)).map(object => [string(object.x_mitre_shortname, 'tactic shortname'), string(object.name, 'tactic name')]));
     const analytics = new Map(objects.filter(object => object.type === 'x-mitre-analytic' && active(object)).map(object => [object.id, convertAnalytic(object, byId)]));
@@ -297,7 +300,7 @@ function convertBundles(bundles) {
         telemetry, falsePositives: 'Local-baseline guidance (not a source finding): establish approved activity, expected accounts, assets, schedules and change windows for this behavior. Review source tuning variables; require local evidence before making exclusions.',
         sourceUrl: reference.url, kind: isSubtechnique ? 'subtechnique' : 'technique',
         parentId: parent ? external(parent, TECHNIQUE_ID).external_id : null, parentName: parent ? parent.name : null,
-        stixId: technique.id, attackVersion: '19.2', procedureCount: examples.length, strategies,
+        stixId: technique.id, attackVersion: release, procedureCount: examples.length, strategies,
         procedureExamples: examples.slice(0, 3).map(({ id, actorId, actorName, description, references: refs }) => ({ id, actorId, actorName, description, references: refs })),
         references: references(technique),
       });
@@ -325,9 +328,9 @@ function convertBundles(bundles) {
   records.sort(recordOrder);
   excludedTechniques.sort(recordOrder);
   unlinkedAnalytics.sort(recordOrder);
-  requireCondition(records.length === 918 && procedures.length === 18885 && excludedTechniques.length === 248, 'Pinned coverage count mismatch');
+  requireCondition(records.length === (current ? 935 : 918) && procedures.length === (current ? 19482 : 18885) && excludedTechniques.length === (current ? 249 : 248), 'Pinned coverage count mismatch');
   requireCondition(new Set(records.map(record => record.id)).size === records.length, 'Ambiguous cross-domain technique IDs');
-  requireCondition(domains.reduce((sum, domain) => sum + domain.linkedAnalytics, 0) === 2053 && unlinkedAnalytics.length === 13, 'Pinned analytic linkage count mismatch');
+  requireCondition(domains.reduce((sum, domain) => sum + domain.linkedAnalytics, 0) === (current ? 2271 : 2053) && unlinkedAnalytics.length === (current ? 15 : 13), 'Pinned analytic linkage count mismatch');
   return { records, procedures, excludedTechniques, unlinkedAnalytics, domains };
 }
 
